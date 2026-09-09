@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hours and TIL</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1B2733">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hours">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --ink:#1B2733;
+  --paper:#FBFAF7;
+  --panel:#FFFFFF;
+  --rule:#E2DDD3;
+  --rule-soft:#EEEAE2;
+  --muted:#6E6A62;
+  --credit:#2F6B4F;
+  --debit:#A4472C;
+  --flag:#8A6D1F;
+  --flag-bg:#F7EFD6;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:16px;
+  line-height:1.5;
+  padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 48px);
+}
+.wrap{max-width:34rem;margin:0 auto;padding:0 1.15rem}
+h1{font-size:1.05rem;font-weight:600;letter-spacing:-0.01em;margin:1.5rem 0 0}
+h2{font-size:.94rem;font-weight:600;margin:0 0 .7rem}
+.tnum{font-variant-numeric:tabular-nums}
+
+.ledger{
+  border-top:2px solid var(--ink);
+  border-bottom:1px solid var(--rule);
+  padding:1.1rem 0 1.2rem;
+  margin-top:.6rem;
+}
+.ledger .lbl{font-size:.82rem;color:var(--muted);margin-bottom:.15rem}
+.ledger .amt{font-size:2.9rem;line-height:1;font-weight:600;letter-spacing:-0.035em;font-variant-numeric:tabular-nums}
+.ledger .amt .u{font-size:1.1rem;font-weight:500;letter-spacing:0;margin-left:.3rem;color:var(--muted)}
+.ledger .amt.neg{color:var(--debit)}
+.ledger .sub{font-size:.82rem;color:var(--muted);margin-top:.5rem}
+
+.month{border-bottom:1px solid var(--rule);padding:.9rem 0}
+.month .row{display:flex;justify-content:space-between;font-size:.88rem;padding:.16rem 0}
+.month .row span:last-child{font-variant-numeric:tabular-nums}
+.month .cap{font-size:.78rem;color:var(--muted);margin-bottom:.4rem}
+
+.actions{display:flex;gap:.6rem;margin:1.1rem 0}
+button{
+  font:inherit;font-size:.92rem;font-weight:500;
+  border:1px solid var(--rule);background:var(--panel);color:var(--ink);
+  border-radius:9px;padding:.72rem .9rem;cursor:pointer;
+  min-height:44px;
+}
+button:active{background:#F2EFE9}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.actions button{flex:1}
+button.solid{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button.solid:active{background:#2B3A49}
+button.quiet{border-color:transparent;background:transparent;color:var(--muted);padding:.5rem .4rem;min-height:0}
+
+.sheet{
+  background:var(--panel);border:1px solid var(--rule);border-radius:12px;
+  padding:1.05rem;margin-bottom:1.1rem;
+}
+.sheet[hidden]{display:none}
+fieldset{border:0;padding:0;margin:0 0 .2rem}
+legend{font-size:.76rem;color:var(--muted);padding:0;margin-bottom:.45rem}
+label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:.25rem}
+input,textarea{
+  font:inherit;font-size:16px;width:100%;
+  border:1px solid var(--rule);border-radius:8px;background:var(--paper);
+  padding:.6rem .65rem;color:var(--ink);min-height:44px;
+}
+textarea{min-height:120px;font-size:13px;line-height:1.45;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:-1px;border-color:var(--ink)}
+.field{margin-bottom:.85rem}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.err{font-size:.8rem;color:var(--debit);margin-top:.3rem}
+.note{font-size:.8rem;color:var(--flag);background:var(--flag-bg);border-radius:6px;padding:.35rem .5rem;margin-top:.4rem}
+.live{font-size:.85rem;color:var(--muted);border-top:1px solid var(--rule-soft);padding-top:.7rem;margin-top:.2rem}
+.live strong{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.sheet .actions{margin:1rem 0 0}
+
+.entries{margin-top:.4rem}
+.day{
+  display:flex;gap:.8rem;align-items:flex-start;
+  padding:.85rem 0;border-bottom:1px solid var(--rule-soft);
+}
+.day .body{flex:1;min-width:0}
+.day .d{font-size:.9rem;font-weight:600}
+.day .t{font-size:.84rem;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:.1rem}
+.day .n{font-size:.84rem;color:var(--muted);margin-top:.25rem;overflow-wrap:anywhere}
+.day .v{font-size:.9rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:.05rem}
+.v.credit{color:var(--credit)}
+.v.debit{color:var(--debit)}
+.tag{display:inline-block;font-size:.68rem;font-weight:600;color:var(--flag);background:var(--flag-bg);border-radius:4px;padding:.05rem .35rem;margin-left:.35rem;vertical-align:1px}
+.tap{cursor:pointer}
+.empty{color:var(--muted);font-size:.9rem;padding:1.6rem 0;border-bottom:1px solid var(--rule-soft)}
+
+.tools{margin-top:1.6rem;border-top:1px solid var(--rule);padding-top:1.1rem}
+.tools p{font-size:.84rem;color:var(--muted);margin:.1rem 0 .8rem}
+.toolrow{display:flex;gap:.6rem;flex-wrap:wrap}
+.toolrow button{flex:1;min-width:8rem}
+.stale{font-size:.82rem;color:var(--flag);background:var(--flag-bg);border-radius:6px;padding:.5rem .6rem;margin-bottom:.8rem}
+.said{font-size:.84rem;color:var(--credit);margin-top:.6rem}
+footer{font-size:.78rem;color:var(--muted);margin-top:1.6rem;padding-bottom:1rem}
+@media (prefers-reduced-motion:no-preference){button{transition:background .12s ease}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Hours and TIL</h1>
+
+<div class="ledger">
+  <div class="lbl">Time in lieu balance</div>
+  <div class="amt tnum" id="bal">0.0<span class="u">hrs</span></div>
+  <div class="sub" id="balsub">No entries yet</div>
+</div>
+
+<div class="month">
+  <div class="cap" id="monthname">This month</div>
+  <div class="row"><span>Days logged</span><span id="mDays">0</span></div>
+  <div class="row"><span>Hours worked</span><span id="mHours">0.0</span></div>
+  <div class="row"><span>TIL earned</span><span id="mEarned">0.0</span></div>
+  <div class="row"><span>TIL taken</span><span id="mTaken">0.0</span></div>
+</div>
+
+<div class="actions">
+  <button id="btnWork" class="solid">Log a day</button>
+  <button id="btnTil">Take TIL</button>
+</div>
+
+<form class="sheet" id="workSheet" hidden novalidate>
+  <h2 id="workTitle">Log a day</h2>
+
+  <div class="field">
+    <label for="wDate">Date</label>
+    <input type="date" id="wDate">
+    <div class="err" id="wDateErr"></div>
+    <div class="note" id="wPh" hidden></div>
+  </div>
+
+  <fieldset>
+    <legend>Worked</legend>
+    <div class="pair">
+      <div class="field"><label for="s1">Start</label><input type="time" id="s1" value="08:00"></div>
+      <div class="field"><label for="e1">Finish</label><input type="time" id="e1" value="16:30"></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Came back to it later (leave blank if not)</legend>
+    <div class="pair">
+      <div class="field"><label for="s2">Start</label><input type="time" id="s2"></div>
+      <div class="field"><label for="e2">Finish</label><input type="time" id="e2"></div>
+    </div>
+  </fieldset>
+
+  <div class="field">
+    <label for="lunch">Lunch break, hours</label>
+    <input type="number" id="lunch" value="0.5" min="0" max="4" step="0.25" inputmode="decimal">
+  </div>
+
+  <div class="field">
+    <label for="wNotes">What you worked on</label>
+    <input type="text" id="wNotes" autocomplete="off" placeholder="Optional">
+  </div>
+
+  <div class="err" id="wErr"></div>
+  <div class="live" id="wLive">Worked <strong>8.0</strong> hrs, earning <strong>0.0</strong> hrs TIL</div>
+
+  <div class="actions">
+    <button type="submit" class="solid" id="wSave">Save</button>
+    <button type="button" id="wCancel">Cancel</button>
+  </div>
+  <button type="button" class="quiet" id="wDelete" hidden>Delete this day</button>
+</form>
+
+<form class="sheet" id="tilSheet" hidden novalidate>
+  <h2 id="tilTitle">Take TIL</h2>
+
+  <div class="field">
+    <label for="tDate">Date</label>
+    <input type="date" id="tDate">
+    <div class="err" id="tDateErr"></div>
+  </div>
+
+  <div class="field">
+    <label for="tHours">Hours taken</label>
+    <input type="number" id="tHours" value="7.6" min="0" max="24" step="0.1" inputmode="decimal">
+    <div class="err" id="tHoursErr"></div>
+  </div>
+
+  <div class="field">
+    <label for="tNotes">Note</label>
+    <input type="text" id="tNotes" autocomplete="off" placeholder="Optional">
+  </div>
+
+  <div class="actions">
+    <button type="submit" class="solid" id="tSave">Save</button>
+    <button type="button" id="tCancel">Cancel</button>
+  </div>
+  <button type="button" class="quiet" id="tDelete" hidden>Delete this entry</button>
+</form>
+
+<div class="entries" id="entries"></div>
+
+<div class="tools">
+  <h2>Export and backup</h2>
+  <div class="stale" id="stale" hidden></div>
+  <p>Your entries live on this device only. Copy the backup text somewhere safe now and then so nothing can be lost.</p>
+  <div class="toolrow">
+    <button type="button" id="btnCsv">Export month as CSV</button>
+    <button type="button" id="btnBackup">Show backup text</button>
+  </div>
+  <div id="backupBox" hidden>
+    <div class="field" style="margin-top:.9rem">
+      <label for="backup">Backup text — copy this into Notes, or paste older text here and restore</label>
+      <textarea id="backup" spellcheck="false" autocomplete="off"></textarea>
+    </div>
+    <div class="toolrow">
+      <button type="button" id="btnCopy">Copy</button>
+      <button type="button" id="btnRestore">Restore from text</button>
+    </div>
+    <div class="said" id="said"></div>
+  </div>
+</div>
+
+<footer>7.6 hour day. TIL accrues on hours past 7.6 in a day. Public holidays are flagged, not deducted.</footer>
+
+</div>
+
+<script>
+(function(){
+'use strict';
+
+var DAY = 7.6;
+
+var HOLIDAYS = {
+  '2025-01-01':'New Year\u2019s Day','2025-01-27':'Australia Day','2025-03-10':'Labour Day',
+  '2025-04-18':'Good Friday','2025-04-19':'Easter Saturday','2025-04-20':'Easter Sunday',
+  '2025-04-21':'Easter Monday','2025-04-25':'Anzac Day','2025-06-09':'King\u2019s Birthday',
+  '2025-09-26':'Grand Final Friday','2025-11-04':'Melbourne Cup',
+  '2025-12-25':'Christmas Day','2025-12-26':'Boxing Day',
+  '2026-01-01':'New Year\u2019s Day','2026-01-26':'Australia Day','2026-03-09':'Labour Day',
+  '2026-04-03':'Good Friday','2026-04-04':'Easter Saturday','2026-04-05':'Easter Sunday',
+  '2026-04-06':'Easter Monday','2026-04-25':'Anzac Day','2026-06-08':'King\u2019s Birthday',
+  '2026-11-03':'Melbourne Cup','2026-12-25':'Christmas Day','2026-12-28':'Boxing Day holiday'
+};
+
+var $ = function(id){ return document.getElementById(id); };
+var state = { entries: [], lastBackup: null };
+var editId = null;
+
+/* ---------- storage ---------- */
+
+var db = null;
+function openDb(){
+  return new Promise(function(res){
+    var r;
+    try { r = indexedDB.open('hours-til', 1); } catch(e){ return res(null); }
+    r.onupgradeneeded = function(){ r.result.createObjectStore('kv'); };
+    r.onsuccess = function(){ res(r.result); };
+    r.onerror = function(){ res(null); };
+  });
+}
+function dbGet(key){
+  return new Promise(function(res){
+    if(!db) return res(null);
+    try{
+      var t = db.transaction('kv','readonly').objectStore('kv').get(key);
+      t.onsuccess = function(){ res(t.result === undefined ? null : t.result); };
+      t.onerror = function(){ res(null); };
+    }catch(e){ res(null); }
+  });
+}
+function dbPut(key,val){
+  return new Promise(function(res){
+    if(!db) return res(false);
+    try{
+      var tx = db.transaction('kv','readwrite');
+      tx.objectStore('kv').put(val,key);
+      tx.oncomplete = function(){ res(true); };
+      tx.onerror = function(){ res(false); };
+    }catch(e){ res(false); }
+  });
+}
+
+function mirror(){
+  try{ localStorage.setItem('hours-til', JSON.stringify(state)); }catch(e){}
+}
+
+function save(){
+  mirror();
+  return dbPut('state', JSON.parse(JSON.stringify(state)));
+}
+
+function load(){
+  return openDb().then(function(d){
+    db = d;
+    return dbGet('state');
+  }).then(function(v){
+    var fromLs = null;
+    try{ fromLs = JSON.parse(localStorage.getItem('hours-til') || 'null'); }catch(e){}
+    var a = (v && Array.isArray(v.entries)) ? v : null;
+    var b = (fromLs && Array.isArray(fromLs.entries)) ? fromLs : null;
+    var pick = a;
+    if(!pick) pick = b;
+    else if(b && b.entries.length > a.entries.length) pick = b;
+    if(pick){
+      state.entries = pick.entries || [];
+      state.lastBackup = pick.lastBackup || null;
+    }
+    if(!a && pick) save();
+  });
+}
+
+/* ---------- maths ---------- */
+
+function mins(t){
+  if(!t) return null;
+  var p = t.split(':');
+  return (+p[0]) * 60 + (+p[1]);
+}
+function span(a,b){
+  var x = mins(a), y = mins(b);
+  if(x === null || y === null) return 0;
+  var d = y - x;
+  if(d < 0) d += 1440;
+  return d / 60;
+}
+function r2(n){ return Math.round(n * 100) / 100; }
+function fmt(n){ return (Math.round(n * 10) / 10).toFixed(1); }
+
+function computeWork(f){
+  var h = span(f.s1, f.e1) + span(f.s2, f.e2) - (f.lunch || 0);
+  h = r2(h);
+  return { hours: h, til: r2(Math.max(0, h - DAY)) };
+}
+
+function balance(){
+  var b = 0;
+  state.entries.forEach(function(e){
+    b += (e.type === 'work') ? e.til : -e.hours;
+  });
+  return r2(b);
+}
+
+/* ---------- formatting ---------- */
+
+function todayISO(){
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function longDate(iso){
+  var p = iso.split('-');
+  var d = new Date(+p[0], +p[1]-1, +p[2]);
+  return d.toLocaleDateString('en-AU',{weekday:'short', day:'numeric', month:'short'});
+}
+function sessions(e){
+  var s = e.s1 + '\u2013' + e.e1;
+  if(e.s2 && e.e2) s += ' \u00b7 ' + e.s2 + '\u2013' + e.e2;
+  return s;
+}
+
+/* ---------- render ---------- */
+
+function render(){
+  var b = balance();
+  var amt = $('bal');
+  amt.innerHTML = fmt(b) + '<span class="u">hrs</span>';
+  amt.className = 'amt tnum' + (b < 0 ? ' neg' : '');
+
+  var w = state.entries.filter(function(e){ return e.type === 'work'; }).length;
+  var t = state.entries.filter(function(e){ return e.type === 'til'; }).length;
+  $('balsub').textContent = state.entries.length
+    ? w + (w === 1 ? ' day logged' : ' days logged') + ', ' + t + (t === 1 ? ' TIL entry' : ' TIL entries')
+    : 'No entries yet';
+
+  var now = new Date();
+  var pre = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
+  var m = state.entries.filter(function(e){ return e.date.indexOf(pre) === 0; });
+  $('monthname').textContent = now.toLocaleDateString('en-AU',{month:'long', year:'numeric'});
+  $('mDays').textContent = m.filter(function(e){ return e.type === 'work'; }).length;
+  $('mHours').textContent = fmt(m.reduce(function(a,e){ return a + (e.type === 'work' ? e.hours : 0); }, 0));
+  $('mEarned').textContent = fmt(m.reduce(function(a,e){ return a + (e.type === 'work' ? e.til : 0); }, 0));
+  $('mTaken').textContent = fmt(m.reduce(function(a,e){ return a + (e.type === 'til' ? e.hours : 0); }, 0));
+
+  var box = $('entries');
+  if(!state.entries.length){
+    box.innerHTML = '<div class="empty">Nothing logged yet. Tap \u201cLog a day\u201d after work and it takes about ten seconds.</div>';
+  } else {
+    var sorted = state.entries.slice().sort(function(a,b2){
+      return a.date === b2.date ? b2.id - a.id : (a.date < b2.date ? 1 : -1);
+    });
+    box.innerHTML = sorted.map(function(e){
+      var tag = e.ph ? '<span class="tag">' + esc(e.ph) + '</span>' : '';
+      if(e.type === 'work'){
+        return '<div class="day tap" data-id="' + e.id + '">' +
+          '<div class="body"><div class="d">' + longDate(e.date) + tag + '</div>' +
+          '<div class="t">' + sessions(e) + ' \u00b7 ' + fmt(e.hours) + ' hrs</div>' +
+          (e.notes ? '<div class="n">' + esc(e.notes) + '</div>' : '') +
+          '</div><div class="v credit">' + (e.til > 0 ? '+' + fmt(e.til) : '\u2014') + '</div></div>';
+      }
+      return '<div class="day tap" data-id="' + e.id + '">' +
+        '<div class="body"><div class="d">' + longDate(e.date) + tag + '</div>' +
+        '<div class="t">TIL taken</div>' +
+        (e.notes ? '<div class="n">' + esc(e.notes) + '</div>' : '') +
+        '</div><div class="v debit">\u2212' + fmt(e.hours) + '</div></div>';
+    }).join('');
+  }
+
+  var stale = $('stale');
+  if(state.entries.length && (!state.lastBackup || (Date.now() - state.lastBackup) > 2592000000)){
+    stale.hidden = false;
+    stale.textContent = state.lastBackup
+      ? 'Last backup was over a month ago.'
+      : 'You haven\u2019t made a backup yet.';
+  } else {
+    stale.hidden = true;
+  }
+}
+
+function esc(s){
+  return String(s).replace(/[&<>"]/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+  });
+}
+
+/* ---------- work sheet ---------- */
+
+function liveTotal(){
+  var f = {
+    s1: $('s1').value, e1: $('e1').value,
+    s2: $('s2').value, e2: $('e2').value,
+    lunch: parseFloat($('lunch').value) || 0
+  };
+  var c = computeWork(f);
+  if(!f.s1 || !f.e1 || c.hours <= 0){
+    $('wLive').innerHTML = 'Enter a start and finish to see the total';
+    return;
+  }
+  $('wLive').innerHTML = 'Worked <strong>' + fmt(c.hours) + '</strong> hrs, earning <strong>' +
+    fmt(c.til) + '</strong> hrs TIL';
+}
+
+function checkPh(){
+  var name = HOLIDAYS[$('wDate').value];
+  var el = $('wPh');
+  if(name){ el.hidden = false; el.textContent = name + ' \u2014 public holiday'; }
+  else el.hidden = true;
+}
+
+function openWork(entry){
+  $('tilSheet').hidden = true;
+  $('workSheet').hidden = false;
+  editId = entry ? entry.id : null;
+  $('workTitle').textContent = entry ? 'Edit day' : 'Log a day';
+  $('wSave').textContent = entry ? 'Update' : 'Save';
+  $('wDelete').hidden = !entry;
+  $('wDateErr').textContent = '';
+  $('wErr').textContent = '';
+  $('wDate').value = entry ? entry.date : todayISO();
+  $('s1').value = entry ? entry.s1 : '08:00';
+  $('e1').value = entry ? entry.e1 : '16:30';
+  $('s2').value = entry ? (entry.s2 || '') : '';
+  $('e2').value = entry ? (entry.e2 || '') : '';
+  $('lunch').value = entry ? entry.lunch : 0.5;
+  $('wNotes').value = entry ? (entry.notes || '') : '';
+  checkPh();
+  liveTotal();
+  $('workSheet').scrollIntoView({block:'nearest'});
+}
+
+function openTil(entry){
+  $('workSheet').hidden = true;
+  $('tilSheet').hidden = false;
+  editId = entry ? entry.id : null;
+  $('tilTitle').textContent = entry ? 'Edit TIL taken' : 'Take TIL';
+  $('tSave').textContent = entry ? 'Update' : 'Save';
+  $('tDelete').hidden = !entry;
+  $('tDateErr').textContent = '';
+  $('tHoursErr').textContent = '';
+  $('tDate').value = entry ? entry.date : todayISO();
+  $('tHours').value = entry ? entry.hours : 7.6;
+  $('tNotes').value = entry ? (entry.notes || '') : '';
+  $('tilSheet').scrollIntoView({block:'nearest'});
+}
+
+function closeSheets(){
+  $('workSheet').hidden = true;
+  $('tilSheet').hidden = true;
+  editId = null;
+}
+
+function commit(entry){
+  if(editId){
+    var i = state.entries.findIndex(function(e){ return e.id === editId; });
+    if(i > -1){ entry.id = editId; state.entries[i] = entry; }
+    else state.entries.push(entry);
+  } else {
+    state.entries.push(entry);
+  }
+  save();
+  closeSheets();
+  render();
+}
+
+$('workSheet').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  $('wDateErr').textContent = '';
+  $('wErr').textContent = '';
+  var date = $('wDate').value;
+  if(!date){ $('wDateErr').textContent = 'Pick a date.'; return; }
+  var f = {
+    s1: $('s1').value, e1: $('e1').value,
+    s2: $('s2').value, e2: $('e2').value,
+    lunch: parseFloat($('lunch').value) || 0
+  };
+  if(!f.s1 || !f.e1){ $('wErr').textContent = 'Enter a start and finish time.'; return; }
+  if((f.s2 && !f.e2) || (!f.s2 && f.e2)){
+    $('wErr').textContent = 'The later session needs both a start and a finish.'; return;
+  }
+  var c = computeWork(f);
+  if(c.hours <= 0){ $('wErr').textContent = 'That comes to zero hours once lunch is taken off.'; return; }
+  commit({
+    id: editId || Date.now(),
+    type: 'work',
+    date: date,
+    s1: f.s1, e1: f.e1, s2: f.s2 || '', e2: f.e2 || '',
+    lunch: f.lunch,
+    hours: c.hours,
+    til: c.til,
+    notes: $('wNotes').value.trim(),
+    ph: HOLIDAYS[date] || ''
+  });
+});
+
+$('tilSheet').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  $('tDateErr').textContent = '';
+  $('tHoursErr').textContent = '';
+  var date = $('tDate').value;
+  var h = parseFloat($('tHours').value);
+  if(!date){ $('tDateErr').textContent = 'Pick a date.'; return; }
+  if(!h || h <= 0){ $('tHoursErr').textContent = 'Enter how many hours you took.'; return; }
+  commit({
+    id: editId || Date.now(),
+    type: 'til',
+    date: date,
+    hours: r2(h),
+    notes: $('tNotes').value.trim(),
+    ph: HOLIDAYS[date] || ''
+  });
+});
+
+function removeCurrent(){
+  state.entries = state.entries.filter(function(e){ return e.id !== editId; });
+  save();
+  closeSheets();
+  render();
+}
+
+$('btnWork').addEventListener('click', function(){ openWork(null); });
+$('btnTil').addEventListener('click', function(){ openTil(null); });
+$('wCancel').addEventListener('click', closeSheets);
+$('tCancel').addEventListener('click', closeSheets);
+$('wDelete').addEventListener('click', removeCurrent);
+$('tDelete').addEventListener('click', removeCurrent);
+$('wDate').addEventListener('change', checkPh);
+['s1','e1','s2','e2','lunch'].forEach(function(id){
+  $(id).addEventListener('input', liveTotal);
+  $(id).addEventListener('change', liveTotal);
+});
+
+$('entries').addEventListener('click', function(ev){
+  var row = ev.target.closest('.day');
+  if(!row) return;
+  var id = +row.getAttribute('data-id');
+  var e = state.entries.find(function(x){ return x.id === id; });
+  if(!e) return;
+  if(e.type === 'work') openWork(e); else openTil(e);
+});
+
+/* ---------- export and backup ---------- */
+
+function download(name, text, mime){
+  var blob = new Blob([text], {type: mime});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+}
+
+$('btnCsv').addEventListener('click', function(){
+  var now = new Date();
+  var pre = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
+  var rows = state.entries.filter(function(e){ return e.date.indexOf(pre) === 0; })
+    .sort(function(a,b){ return a.date < b.date ? -1 : 1; });
+  var head = ['Date','Day','Type','Start','Finish','Later start','Later finish','Lunch','Hours','TIL earned','TIL taken','Public holiday','Notes'];
+  var lines = [head.join(',')];
+  rows.forEach(function(e){
+    var day = longDate(e.date).split(' ')[0];
+    var c = (e.type === 'work')
+      ? [e.date, day, 'Work', e.s1, e.e1, e.s2 || '', e.e2 || '', e.lunch, e.hours, e.til, '', e.ph || '', e.notes || '']
+      : [e.date, day, 'TIL taken', '', '', '', '', '', '', '', e.hours, e.ph || '', e.notes || ''];
+    lines.push(c.map(function(v){ return '"' + String(v).replace(/"/g,'""') + '"'; }).join(','));
+  });
+  lines.push('');
+  lines.push('"Balance carried forward","' + fmt(balance()) + '"');
+  download('hours-' + pre + '.csv', lines.join('\r\n'), 'text/csv');
+});
+
+$('btnBackup').addEventListener('click', function(){
+  var box = $('backupBox');
+  box.hidden = !box.hidden;
+  if(!box.hidden){
+    $('backup').value = JSON.stringify({v:1, entries: state.entries});
+    $('said').textContent = '';
+  }
+});
+
+$('btnCopy').addEventListener('click', function(){
+  var ta = $('backup');
+  ta.select();
+  ta.setSelectionRange(0, 999999);
+  var ok = false;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(function(){
+      state.lastBackup = Date.now(); save(); render();
+      $('said').textContent = 'Copied. Paste it into Notes.';
+    }).catch(function(){
+      $('said').textContent = 'Select the text and copy it by hand.';
+    });
+    return;
+  }
+  try{ ok = document.execCommand('copy'); }catch(e){}
+  if(ok){
+    state.lastBackup = Date.now(); save(); render();
+    $('said').textContent = 'Copied. Paste it into Notes.';
+  } else {
+    $('said').textContent = 'Select the text and copy it by hand.';
+  }
+});
+
+$('btnRestore').addEventListener('click', function(){
+  var raw = $('backup').value.trim();
+  var parsed;
+  try{ parsed = JSON.parse(raw); }catch(e){
+    $('said').textContent = 'That text isn\u2019t a backup this app can read.'; return;
+  }
+  var list = Array.isArray(parsed) ? parsed : parsed.entries;
+  if(!Array.isArray(list)){
+    $('said').textContent = 'That text isn\u2019t a backup this app can read.'; return;
+  }
+  var have = {};
+  state.entries.forEach(function(e){ have[e.id] = true; });
+  var added = 0;
+  list.forEach(function(e){
+    if(!e || !e.date || have[e.id]) return;
+    state.entries.push(e);
+    have[e.id] = true;
+    added++;
+  });
+  save();
+  render();
+  $('said').textContent = added
+    ? 'Added ' + added + (added === 1 ? ' entry.' : ' entries.')
+    : 'Nothing new in that text \u2014 everything was already here.';
+});
+
+/* ---------- boot ---------- */
+
+$('wDate').value = todayISO();
+$('tDate').value = todayISO();
+
+load().then(function(){
+  render();
+  liveTotal();
+});
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+
+})();
+</script>
+</body>
+</html>
