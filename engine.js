@@ -1,78 +1,254 @@
-/* Fortnight engine — shared by the app and the test harness. */
+/*
+  Hours and TIL — calculation engine.
 
-var DAY = 7.6;
-var FORTNIGHT = 10 * DAY; // 76
+  The model is a day-by-day walk, not a period pool. Every day carries a
+  target: your daily hours if it is a working day, zero on a day you do not
+  work and zero on a public holiday that falls on a working day. A day settles
+  as soon as it is past, so time in lieu appears the moment it is earned
+  rather than when the period closes.
 
-var HOLIDAYS = {
-  '2026-01-01':'New Year\u2019s Day',
-  '2026-01-26':'Australia Day',
-  '2026-03-09':'Labour Day',
-  '2026-04-03':'Good Friday',
-  '2026-04-04':'Easter Saturday',
-  '2026-04-05':'Easter Sunday',
-  '2026-04-06':'Easter Monday',
-  '2026-04-25':'Anzac Day',
-  '2026-06-08':'King\u2019s Birthday',
-  '2026-09-25':'Grand Final Friday',
-  '2026-11-03':'Melbourne Cup',
-  '2026-12-25':'Christmas Day',
-  '2026-12-26':'Boxing Day',
-  '2026-12-28':'Boxing Day holiday',
-  '2027-01-01':'New Year\u2019s Day',
-  '2027-01-26':'Australia Day',
-  '2027-03-08':'Labour Day',
-  '2027-03-26':'Good Friday',
-  '2027-03-27':'Easter Saturday',
-  '2027-03-28':'Easter Sunday',
-  '2027-03-29':'Easter Monday',
-  '2027-04-25':'Anzac Day',
-  '2027-06-14':'King\u2019s Birthday',
-  '2027-11-02':'Melbourne Cup',
-  '2027-12-25':'Christmas Day',
-  '2027-12-26':'Boxing Day',
-  '2027-12-27':'Christmas Day holiday',
-  '2027-12-28':'Boxing Day holiday'
+  Over a standard period the two models agree exactly: ten working days at
+  7.6 is 76, and a public holiday with a zero target is the same as deducting
+  7.6 from the period. What changes is when you can see it.
+
+  Credit and debit are symmetric. A long day adds, a short day takes away, so
+  the balance always matches what has actually been worked against what was
+  owed.
+*/
+
+var DEFAULTS = {
+  hoursPerDay: 7.6,
+  workDays: [1, 2, 3, 4, 5],   // 0 Sun .. 6 Sat
+  periodDays: 14,              // 7 or 14
+  anchor: '2026-12-14'         // a Monday; periods count forward from here
 };
+
+/* Victorian public holidays, from Business Victoria. Seeded into a user's
+   own editable list on first run; the engine itself holds no fixed dates. */
+var SEED_HOLIDAYS = [
+  { date: '2026-01-01', name: 'New Year’s Day' },
+  { date: '2026-01-26', name: 'Australia Day' },
+  { date: '2026-03-09', name: 'Labour Day' },
+  { date: '2026-04-03', name: 'Good Friday' },
+  { date: '2026-04-04', name: 'Saturday before Easter Sunday' },
+  { date: '2026-04-05', name: 'Easter Sunday' },
+  { date: '2026-04-06', name: 'Easter Monday' },
+  { date: '2026-04-25', name: 'Anzac Day' },
+  { date: '2026-06-08', name: 'King’s Birthday' },
+  { date: '2026-09-25', name: 'Friday before the AFL Grand Final' },
+  { date: '2026-11-03', name: 'Melbourne Cup' },
+  { date: '2026-12-25', name: 'Christmas Day' },
+  { date: '2026-12-26', name: 'Boxing Day' },
+  { date: '2026-12-28', name: 'Boxing Day holiday' },
+  { date: '2027-01-01', name: 'New Year’s Day' },
+  { date: '2027-01-26', name: 'Australia Day' },
+  { date: '2027-03-08', name: 'Labour Day' },
+  { date: '2027-03-26', name: 'Good Friday' },
+  { date: '2027-03-27', name: 'Saturday before Easter Sunday' },
+  { date: '2027-03-28', name: 'Easter Sunday' },
+  { date: '2027-03-29', name: 'Easter Monday' },
+  { date: '2027-04-25', name: 'Anzac Day' },
+  { date: '2027-06-14', name: 'King’s Birthday' },
+  { date: '2027-11-02', name: 'Melbourne Cup' },
+  { date: '2027-12-25', name: 'Christmas Day' },
+  { date: '2027-12-26', name: 'Boxing Day' },
+  { date: '2027-12-27', name: 'Christmas Day holiday' },
+  { date: '2027-12-28', name: 'Boxing Day holiday' }
+];
 
 function r2(n){ return Math.round(n * 100) / 100; }
 function fmt(n){ return (Math.round(n * 10) / 10).toFixed(1); }
 
-/* Day number since epoch, computed in UTC so daylight saving never shifts it. */
-function dnum(iso){
-  var p = iso.split('-');
+/* Dates are handled as whole days in UTC so daylight saving never shifts a
+   boundary: in Melbourne a local-midnight date arithmetic would drift an hour
+   twice a year and occasionally land a day early. */
+function dnum(isoStr){
+  var p = isoStr.split('-');
   return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000);
 }
-function iso(n){
-  return new Date(n * 86400000).toISOString().slice(0, 10);
-}
-function dow(n){
-  return new Date(n * 86400000).getUTCDay(); // 0 Sun .. 6 Sat
-}
-function isWeekday(n){
-  var d = dow(n);
-  return d >= 1 && d <= 5;
+function iso(n){ return new Date(n * 86400000).toISOString().slice(0, 10); }
+function dow(n){ return new Date(n * 86400000).getUTCDay(); }
+
+function cfgOf(s){
+  s = s || {};
+  return {
+    hoursPerDay: (typeof s.hoursPerDay === 'number' && s.hoursPerDay > 0) ? s.hoursPerDay : DEFAULTS.hoursPerDay,
+    workDays: (Array.isArray(s.workDays) && s.workDays.length) ? s.workDays.slice() : DEFAULTS.workDays.slice(),
+    periodDays: (s.periodDays === 7 || s.periodDays === 14) ? s.periodDays : DEFAULTS.periodDays,
+    anchor: s.anchor || DEFAULTS.anchor
+  };
 }
 
-/* Which fortnight a date belongs to, counting from the anchor. Negative = before. */
-function periodOf(dateIso, anchorIso){
-  return Math.floor((dnum(dateIso) - dnum(anchorIso)) / 14);
-}
-function periodStart(i, anchorIso){
-  return dnum(anchorIso) + i * 14;
+function holidayMap(list){
+  var m = {};
+  (list || []).forEach(function(h){ if(h && h.date) m[h.date] = h.name || 'Public holiday'; });
+  return m;
 }
 
-/* Hours the fortnight requires: 76 less 7.6 for each weekday public holiday in it. */
-function requiredFor(i, anchorIso){
-  var s = periodStart(i, anchorIso);
-  var n = 0, hols = [];
-  for(var k = 0; k < 14; k++){
-    var d = s + k;
-    var name = HOLIDAYS[iso(d)];
-    if(name && isWeekday(d)){ n++; hols.push({date: iso(d), name: name}); }
+function isWorkDay(n, cfg){ return cfg.workDays.indexOf(dow(n)) !== -1; }
+
+/* Hours owed on a given day. A public holiday only relieves you of hours you
+   would otherwise have worked, so one landing on a non-working day is worth
+   nothing — which is what makes this correct for part-time patterns. */
+function targetFor(n, cfg, hol){
+  if(!isWorkDay(n, cfg)) return 0;
+  if(hol[iso(n)]) return 0;
+  return cfg.hoursPerDay;
+}
+
+function periodOf(dateIso, cfg){
+  return Math.floor((dnum(dateIso) - dnum(cfg.anchor)) / cfg.periodDays);
+}
+function periodStart(i, cfg){ return dnum(cfg.anchor) + i * cfg.periodDays; }
+function periodEnd(i, cfg){ return periodStart(i, cfg) + cfg.periodDays - 1; }
+
+/* Full hours a period asks for, across all its days. */
+function periodRequired(i, cfg, hol){
+  var s = periodStart(i, cfg), total = 0;
+  for(var k = 0; k < cfg.periodDays; k++) total += targetFor(s + k, cfg, hol);
+  return r2(total);
+}
+
+/* Public holidays in a period that actually reduce it. */
+function periodHolidays(i, cfg, hol){
+  var s = periodStart(i, cfg), out = [];
+  for(var k = 0; k < cfg.periodDays; k++){
+    var d = s + k, name = hol[iso(d)];
+    if(name && isWorkDay(d, cfg)) out.push({ date: iso(d), name: name });
   }
-  return { required: r2(FORTNIGHT - n * DAY), holidays: hols };
+  return out;
 }
 
+function byDate(entries){
+  var m = {};
+  (entries || []).forEach(function(e){
+    if(!e || !e.date) return;
+    (m[e.date] = m[e.date] || []).push(e);
+  });
+  return m;
+}
+
+/*
+  One day's position.
+
+    counted   hours worked, plus leave, plus TIL taken — all of it counts
+              towards the day's target
+    tilChange counted less the target, less the TIL taken
+
+  So leave lands at exactly zero, TIL taken is a straight debit, and only
+  genuine extra time moves the balance up.
+*/
+function daySummary(map, n, cfg, hol){
+  var list = map[iso(n)] || [];
+  var worked = 0, leave = 0, til = 0;
+  list.forEach(function(e){
+    if(e.type === 'work') worked += (e.hours || 0);
+    else if(e.type === 'leave') leave += (e.hours || 0);
+    else if(e.type === 'til') til += (e.hours || 0);
+  });
+  var target = targetFor(n, cfg, hol);
+  var counted = worked + leave + til;
+  return {
+    date: iso(n), target: target, worked: r2(worked), leave: r2(leave),
+    til: r2(til), counted: r2(counted), logged: list.length > 0,
+    tilChange: r2(counted - target - til)
+  };
+}
+
+/*
+  The settled window.
+
+  It opens at the first entry on or after the anchor — days before you started
+  logging are not held against you. It closes yesterday, or today once today
+  has an entry, so an unlogged day in progress does not read as a shortfall
+  until it is actually over.
+*/
+function windowOf(entries, cfg, todayIso){
+  var anchorNum = dnum(cfg.anchor), todayNum = dnum(todayIso);
+  var dates = (entries || [])
+    .filter(function(e){ return e && e.date && dnum(e.date) >= anchorNum; })
+    .map(function(e){ return dnum(e.date); });
+  if(!dates.length) return null;
+  var start = Math.min.apply(null, dates);
+  var map = byDate(entries);
+  var end = map[todayIso] ? todayNum : todayNum - 1;
+  if(end < start) return null;
+  return { start: start, end: end };
+}
+
+function summarisePeriod(entries, i, cfg, hol, todayIso){
+  var map = byDate(entries);
+  var w = windowOf(entries, cfg, todayIso);
+  var s = periodStart(i, cfg), e = periodEnd(i, cfg);
+
+  var worked = 0, leave = 0, til = 0, tilChange = 0, settledDays = 0, unlogged = [];
+  for(var d = s; d <= e; d++){
+    var day = daySummary(map, d, cfg, hol);
+    // Totals cover everything recorded in the period, settled or not.
+    worked += day.worked; leave += day.leave; til += day.til;
+    if(w && d >= w.start && d <= w.end){
+      tilChange += day.tilChange;
+      settledDays++;
+      if(!day.logged && day.target > 0) unlogged.push(day.date);
+    }
+  }
+  var required = periodRequired(i, cfg, hol);
+  return {
+    index: i, start: iso(s), end: iso(e),
+    required: required,
+    holidays: periodHolidays(i, cfg, hol),
+    worked: r2(worked), leave: r2(leave), tilTaken: r2(til),
+    counted: r2(worked + leave + til),
+    stillToWork: r2(Math.max(0, required - (worked + leave + til))),
+    tilChange: r2(tilChange),
+    settledDays: settledDays,
+    unlogged: unlogged,
+    // Complete once the period's last day is behind us. Tying this to the
+    // settled window instead would leave a period ending on a weekend
+    // permanently "in progress", since no entry ever lands on those days.
+    complete: dnum(todayIso) > e
+  };
+}
+
+/*
+  The running position: every settled day since you started logging.
+*/
+function ledger(entries, settings, holidays, todayIso){
+  var cfg = cfgOf(settings);
+  var hol = holidayMap(holidays);
+  var map = byDate(entries);
+  var w = windowOf(entries, cfg, todayIso);
+
+  var balance = 0, unlogged = [];
+  if(w){
+    for(var d = w.start; d <= w.end; d++){
+      var day = daySummary(map, d, cfg, hol);
+      balance += day.tilChange;
+      if(!day.logged && day.target > 0) unlogged.push(day.date);
+    }
+  }
+
+  var seen = {};
+  (entries || []).forEach(function(e){
+    var i = periodOf(e.date, cfg);
+    if(i >= 0) seen[i] = true;
+  });
+  var cur = periodOf(todayIso, cfg);
+  seen[cur] = true;
+  var idxs = Object.keys(seen).map(Number).sort(function(a, b){ return a - b; });
+
+  return {
+    balance: r2(balance),
+    unlogged: unlogged,
+    settledTo: w ? iso(w.end) : null,
+    currentIndex: cur,
+    current: summarisePeriod(entries, cur, cfg, hol, todayIso),
+    periods: idxs.map(function(i){ return summarisePeriod(entries, i, cfg, hol, todayIso); }),
+    cfg: cfg
+  };
+}
+
+/* Hours from a pair of clock times, tolerating a finish past midnight. */
 function mins(t){
   if(!t) return null;
   var p = t.split(':');
@@ -89,75 +265,22 @@ function workedHours(f){
   return r2(span(f.s1, f.e1) + span(f.s2, f.e2) - (f.lunch || 0));
 }
 
-/*
-  One fortnight's position.
-    counted  = hours worked + leave hours + TIL hours taken
-    surplus  = counted - required
-    tilChange = surplus - TIL hours taken
-  So leave is neutral, TIL taken is a straight debit, and overtime or
-  weekend work is the only thing that adds to the balance.
-*/
-function summarise(entries, i, anchorIso){
-  var s = periodStart(i, anchorIso);
-  var inPeriod = entries.filter(function(e){
-    var d = dnum(e.date);
-    return d >= s && d < s + 14;
-  });
-  var worked = 0, leave = 0, til = 0;
-  inPeriod.forEach(function(e){
-    if(e.type === 'work') worked += e.hours;
-    else if(e.type === 'leave') leave += e.hours;
-    else if(e.type === 'til') til += e.hours;
-  });
-  var req = requiredFor(i, anchorIso);
-  var counted = r2(worked + leave + til);
-  var surplus = r2(counted - req.required);
-  return {
-    index: i,
-    start: iso(s),
-    end: iso(s + 13),
-    required: req.required,
-    holidays: req.holidays,
-    worked: r2(worked),
-    leave: r2(leave),
-    tilTaken: r2(til),
-    counted: counted,
-    surplus: surplus,
-    tilChange: r2(surplus - til),
-    entries: inPeriod.length
-  };
+/* Hours a full period asks for, for display in settings. */
+function periodNominal(cfg){
+  var weeks = cfg.periodDays / 7;
+  return r2(cfg.workDays.length * cfg.hoursPerDay * weeks);
 }
 
-/* Balance counts completed fortnights only, so a period in progress
-   never shows as a huge deficit on its first day. */
-function ledger(entries, anchorIso, todayIso){
-  var cur = periodOf(todayIso, anchorIso);
-  var seen = {};
-  entries.forEach(function(e){
-    var i = periodOf(e.date, anchorIso);
-    if(i >= 0) seen[i] = true;
-  });
-  var idxs = Object.keys(seen).map(Number).sort(function(a, b){ return a - b; });
-  var banked = 0, periods = [];
-  idxs.forEach(function(i){
-    var s = summarise(entries, i, anchorIso);
-    periods.push(s);
-    if(i < cur) banked += s.tilChange;
-  });
-  var current = summarise(entries, cur, anchorIso);
-  return {
-    banked: r2(banked),
-    current: current,
-    currentIndex: cur,
-    periods: periods,
-    projected: r2(banked + current.tilChange)
-  };
-}
-
-var __api = { DAY: DAY, FORTNIGHT: FORTNIGHT, HOLIDAYS: HOLIDAYS,
-  r2: r2, fmt: fmt, dnum: dnum, iso: iso, dow: dow, isWeekday: isWeekday,
-  periodOf: periodOf, periodStart: periodStart, requiredFor: requiredFor,
-  span: span, workedHours: workedHours, summarise: summarise, ledger: ledger };
+var __api = {
+  DEFAULTS: DEFAULTS, SEED_HOLIDAYS: SEED_HOLIDAYS,
+  r2: r2, fmt: fmt, dnum: dnum, iso: iso, dow: dow,
+  cfgOf: cfgOf, holidayMap: holidayMap, isWorkDay: isWorkDay, targetFor: targetFor,
+  periodOf: periodOf, periodStart: periodStart, periodEnd: periodEnd,
+  periodRequired: periodRequired, periodHolidays: periodHolidays,
+  daySummary: daySummary, byDate: byDate, windowOf: windowOf,
+  summarisePeriod: summarisePeriod, ledger: ledger,
+  span: span, workedHours: workedHours, periodNominal: periodNominal
+};
 
 if(typeof module !== 'undefined' && module.exports) module.exports = __api;
 if(typeof window !== 'undefined') window.__engine = __api;

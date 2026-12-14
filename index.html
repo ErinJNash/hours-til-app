@@ -36,22 +36,27 @@ body{
 .wrap{max-width:34rem;margin:0 auto;padding:0 1.15rem}
 h1{font-size:1.05rem;font-weight:600;letter-spacing:-0.01em;margin:1.5rem 0 0}
 h2{font-size:.94rem;font-weight:600;margin:0 0 .7rem}
+h3{font-size:.86rem;font-weight:600;margin:1.2rem 0 .5rem}
 .tnum{font-variant-numeric:tabular-nums}
 
-.ledger{border-top:2px solid var(--ink);padding:1.1rem 0 1.1rem;margin-top:.6rem}
+.ledger{border-top:2px solid var(--ink);padding:1.1rem 0}
 .ledger .lbl{font-size:.82rem;color:var(--muted);margin-bottom:.15rem}
 .ledger .amt{font-size:2.9rem;line-height:1;font-weight:600;letter-spacing:-0.035em;font-variant-numeric:tabular-nums}
 .ledger .amt .u{font-size:1.1rem;font-weight:500;letter-spacing:0;margin-left:.3rem;color:var(--muted)}
 .ledger .amt.neg{color:var(--debit)}
 .ledger .sub{font-size:.82rem;color:var(--muted);margin-top:.5rem}
 
+.gap{font-size:.82rem;color:var(--flag);background:var(--flag-bg);border-radius:var(--radius,8px);padding:.6rem .7rem;margin-bottom:1rem}
+.gap .ttl{font-weight:600;margin-bottom:.2rem}
+.gap button{font-size:.8rem;padding:.25rem .5rem;min-height:0;margin:.3rem .3rem 0 0;border-color:#E0D3A8;background:#FDF8EA;color:var(--flag)}
+
 .period{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:.9rem 0}
 .period .cap{font-size:.78rem;color:var(--muted);margin-bottom:.5rem}
 .period .row{display:flex;justify-content:space-between;font-size:.88rem;padding:.16rem 0}
+.period .row[hidden]{display:none}
 .period .row span:last-child{font-variant-numeric:tabular-nums}
 .period .row.tot{border-top:1px solid var(--rule-soft);margin-top:.4rem;padding-top:.45rem;font-weight:600}
 .period .row.tot .up{color:var(--credit)}
-.period .row.tot .down{color:var(--debit)}
 .period .why{font-size:.78rem;color:var(--flag);background:var(--flag-bg);border-radius:6px;padding:.35rem .5rem;margin-top:.55rem}
 
 .actions{display:flex;gap:.5rem;margin:1.1rem 0}
@@ -67,6 +72,7 @@ button.solid{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 button.solid:active{background:#2B3A49}
 button.quiet{border-color:transparent;background:transparent;color:var(--muted);padding:.5rem .3rem;min-height:0;font-size:.85rem}
 button.danger{color:var(--debit)}
+button.sm{font-size:.82rem;padding:.4rem .6rem;min-height:0;border-radius:7px}
 
 .sheet{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:1.05rem;margin-bottom:1.1rem}
 .sheet[hidden]{display:none}
@@ -88,6 +94,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-off
 .live strong{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .sheet .actions{margin:1rem 0 0}
 
+.days{display:flex;gap:.3rem;flex-wrap:wrap}
+.days button{flex:1 1 2.4rem;min-width:2.4rem;padding:.55rem .2rem;min-height:44px;font-size:.84rem}
+.days button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
 .phead{
   display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;
   margin:1.5rem 0 .2rem;padding-bottom:.35rem;border-bottom:1px solid var(--rule);
@@ -107,7 +117,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-off
 .v.credit{color:var(--credit)}
 .v.debit{color:var(--debit)}
 .v.plain{color:var(--ink)}
-.day.wknd .d::after{content:'\00a0\00b7\00a0weekend';font-weight:400;color:var(--muted);font-size:.8rem}
+.day.off .d::after{content:'\00a0\00b7\00a0not a work day';font-weight:400;color:var(--muted);font-size:.8rem}
 .tag{display:inline-block;font-size:.68rem;font-weight:600;color:var(--flag);background:var(--flag-bg);border-radius:4px;padding:.05rem .35rem;margin-left:.35rem;vertical-align:1px}
 .empty{color:var(--muted);font-size:.9rem;padding:1.6rem 0;border-bottom:1px solid var(--rule-soft)}
 
@@ -120,12 +130,22 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-off
 .stale{font-size:.82rem;color:var(--flag);background:var(--flag-bg);border-radius:6px;padding:.5rem .6rem;margin-bottom:.8rem}
 .said{font-size:.84rem;color:var(--credit);margin-top:.6rem}
 .said.bad{color:var(--debit)}
+.warn{font-size:.82rem;color:var(--flag);background:var(--flag-bg);border-radius:6px;padding:.6rem .7rem;margin:.2rem 0 1rem}
+
 details{margin-top:1.1rem;border-top:1px solid var(--rule);padding-top:.9rem}
-summary{font-size:.88rem;font-weight:600;cursor:pointer;list-style:none}
+summary{font-size:.88rem;font-weight:600;cursor:pointer;list-style:none;min-height:30px}
 summary::-webkit-details-marker{display:none}
-summary::before{content:'\203A  ';color:var(--muted)}
-details[open] summary::before{content:'\2304  '}
+summary::before{content:'\203A\00a0\00a0';color:var(--muted)}
+details[open] summary::before{content:'\2304\00a0\00a0'}
 details .inner{padding-top:.9rem}
+details.sub{border-top:1px solid var(--rule-soft);margin-top:1.3rem}
+
+.hol{display:grid;grid-template-columns:8.6rem 1fr 2rem;gap:.4rem;align-items:center;margin-bottom:.4rem}
+.hol input{min-height:40px;padding:.4rem .5rem;font-size:14px}
+.hol button{min-height:40px;padding:.3rem;border-color:transparent;background:transparent;color:var(--muted);font-size:1rem}
+.hol button:active{color:var(--debit)}
+.yr{font-size:.78rem;color:var(--muted);margin:.9rem 0 .4rem;font-weight:600}
+
 footer{font-size:.78rem;color:var(--muted);margin-top:1.6rem;padding-bottom:1rem}
 footer p{margin:0 0 .6rem}
 footer .fits{border-left:2px solid var(--rule);border-radius:0;padding-left:.7rem;margin-bottom:0}
@@ -138,9 +158,14 @@ footer .fits{border-left:2px solid var(--rule);border-radius:0;padding-left:.7re
 <h1>Hours and TIL</h1>
 
 <div class="ledger">
-  <div class="lbl">Banked time in lieu</div>
+  <div class="lbl">Time in lieu</div>
   <div class="amt tnum" id="bal">0.0<span class="u">hrs</span></div>
-  <div class="sub" id="balsub">No completed fortnights yet</div>
+  <div class="sub" id="balsub">Nothing logged yet</div>
+</div>
+
+<div class="gap" id="gapBox" hidden>
+  <div class="ttl" id="gapTitle"></div>
+  <div id="gapBtns"></div>
 </div>
 
 <div class="period">
@@ -214,7 +239,7 @@ footer .fits{border-left:2px solid var(--rule);border-radius:0;padding-left:.7re
     <label for="tNotes">Note</label>
     <input type="text" id="tNotes" autocomplete="off" placeholder="Optional">
   </div>
-  <div class="live">Comes off your balance. If you only took part of the day, log the hours you worked separately.</div>
+  <div class="live">Comes off your balance. If you worked part of the day as well, log those hours separately.</div>
   <div class="actions">
     <button type="submit" class="solid" id="tSave">Save</button>
     <button type="button" id="tCancel">Cancel</button>
@@ -248,7 +273,7 @@ footer .fits{border-left:2px solid var(--rule);border-radius:0;padding-left:.7re
     <label for="lNotes">Note</label>
     <input type="text" id="lNotes" autocomplete="off" placeholder="Optional">
   </div>
-  <div class="live">Counts towards the fortnight, so it never moves your TIL balance.</div>
+  <div class="live">Counts towards the period as though you had worked it, so it never moves your TIL balance.</div>
   <div class="actions">
     <button type="submit" class="solid" id="lSave">Save</button>
     <button type="button" id="lCancel">Cancel</button>
@@ -256,13 +281,18 @@ footer .fits{border-left:2px solid var(--rule);border-radius:0;padding-left:.7re
   <button type="button" class="quiet danger" id="lDelete" hidden>Delete this entry</button>
 </form>
 
-<div id="entries"></div>
+<div id="current"></div>
+
+<details id="olderWrap" hidden>
+  <summary id="olderSummary">Earlier periods</summary>
+  <div class="inner" id="older"></div>
+</details>
 
 <div class="tools">
   <h2>Export</h2>
   <div class="presets">
-    <button type="button" data-preset="this">This fortnight</button>
-    <button type="button" data-preset="last">Last fortnight</button>
+    <button type="button" data-preset="this">This period</button>
+    <button type="button" data-preset="last">Last period</button>
     <button type="button" data-preset="q">Last 3 months</button>
     <button type="button" data-preset="all">Everything</button>
   </div>
@@ -297,29 +327,81 @@ footer .fits{border-left:2px solid var(--rule);border-radius:0;padding-left:.7re
   </div>
 
   <details>
-    <summary>Settings and older records</summary>
+    <summary>Your working pattern</summary>
     <div class="inner">
+      <div class="warn">Changing anything here recalculates every period you have already logged, including your balance. Back up first.</div>
+
       <div class="field">
-        <label for="anchor">First day of a fortnight period</label>
-        <input type="date" id="anchor">
-        <div class="err" id="anchorErr"></div>
+        <label for="setHours">Hours in a working day</label>
+        <input type="number" id="setHours" min="0.1" max="24" step="0.1" inputmode="decimal">
+        <div class="err" id="setHoursErr"></div>
       </div>
-      <p>Every fortnight counts forward from this Monday. Change it only if your pay cycle shifts.</p>
-      <div class="toolrow">
-        <button type="button" id="btnAnchor">Save period start</button>
+
+      <div class="field">
+        <label>Days you work</label>
+        <div class="days" id="setDays">
+          <button type="button" data-d="1" aria-pressed="true">Mon</button>
+          <button type="button" data-d="2" aria-pressed="true">Tue</button>
+          <button type="button" data-d="3" aria-pressed="true">Wed</button>
+          <button type="button" data-d="4" aria-pressed="true">Thu</button>
+          <button type="button" data-d="5" aria-pressed="true">Fri</button>
+          <button type="button" data-d="6" aria-pressed="false">Sat</button>
+          <button type="button" data-d="0" aria-pressed="false">Sun</button>
+        </div>
+        <div class="err" id="setDaysErr"></div>
       </div>
-      <p id="legacyCount" style="margin-top:1.1rem"></p>
-      <div class="toolrow">
-        <button type="button" class="danger" id="btnTrim">Delete records before the period start</button>
+
+      <div class="field">
+        <label for="setPeriod">Your cycle</label>
+        <select id="setPeriod">
+          <option value="14">Fortnightly</option>
+          <option value="7">Weekly</option>
+        </select>
       </div>
-      <div class="said" id="trimSaid"></div>
+
+      <div class="field">
+        <label for="setAnchor">First day of a period</label>
+        <input type="date" id="setAnchor">
+        <div class="err" id="setAnchorErr"></div>
+      </div>
+
+      <div class="live" id="setPreview"></div>
+
+      <div class="toolrow" style="margin-top:1rem">
+        <button type="button" class="solid" id="btnSaveSettings">Save pattern</button>
+      </div>
+      <div class="said" id="setSaid"></div>
+
+      <details class="sub">
+        <summary id="holSummary">Public holidays</summary>
+        <div class="inner">
+          <p>A public holiday removes that day's hours from your period, but only when it falls on a day you work. Edit a date or name directly, or remove one that does not apply to you.</p>
+          <div id="holList"></div>
+          <div class="toolrow" style="margin-top:.8rem">
+            <button type="button" class="sm" id="btnAddHol">Add a holiday</button>
+            <button type="button" class="sm" id="btnResetHol">Reset to Victoria 2026 and 2027</button>
+          </div>
+          <div class="said" id="holSaid"></div>
+        </div>
+      </details>
+
+      <details class="sub">
+        <summary id="legacySummary">Older records</summary>
+        <div class="inner">
+          <p id="legacyCount"></p>
+          <div class="toolrow">
+            <button type="button" class="danger" id="btnTrim">Delete records before the period start</button>
+          </div>
+          <div class="said" id="trimSaid"></div>
+        </div>
+      </details>
     </div>
   </details>
 </div>
 
 <footer>
-  <p>7 hours 36 minutes a day, 76 a fortnight. Weekday public holidays cut the fortnight by 7.6 each. Anything worked past the fortnight total becomes TIL.</p>
-  <p class="fits">Built for one arrangement: full time, Monday to Friday, Victorian public holidays. If you are part time, on a nine-day fortnight, or in another state, the figures here will be wrong rather than roughly right &mdash; the holiday deductions assume you work every weekday.</p>
+  <p id="footRule"></p>
+  <p class="fits" id="footFits"></p>
 </footer>
 
 </div>
@@ -329,12 +411,18 @@ footer .fits{border-left:2px solid var(--rule);border-radius:0;padding-left:.7re
 (function(){
 'use strict';
 
+var E = window.__engine;
 var $ = function(id){ return document.getElementById(id); };
-var DEFAULT_ANCHOR = '2026-12-14';
 
-var state = { entries: [], lastBackup: null, anchor: DEFAULT_ANCHOR };
+var state = {
+  entries: [],
+  lastBackup: null,
+  settings: null,
+  holidays: null
+};
 var editId = null;
 var trimArmed = false;
+var draftDays = null;
 
 /* ---------- storage ---------- */
 
@@ -373,6 +461,30 @@ function save(){
   try{ localStorage.setItem('hours-til', JSON.stringify(state)); }catch(e){}
   return dbPut('state', JSON.parse(JSON.stringify(state)));
 }
+
+/* Earlier versions stored a bare `anchor` and no holiday list, and work
+   entries carried a `til` figure the engine now derives. Fill the gaps and
+   drop the stale field; everything else carries through untouched. */
+function adopt(src){
+  if(!src || !Array.isArray(src.entries)) return false;
+  state.entries = src.entries.map(function(e){
+    if(!e || !e.type) return e;
+    if(e.type === 'work' && typeof e.hours !== 'number'){
+      e.hours = E.workedHours({s1:e.s1, e1:e.e1, s2:e.s2, e2:e.e2, lunch:e.lunch});
+    }
+    if(e.type === 'work') delete e.til;
+    return e;
+  });
+  state.lastBackup = src.lastBackup || null;
+  state.settings = src.settings || Object.assign({}, E.DEFAULTS, src.anchor ? {anchor: src.anchor} : {});
+  state.holidays = Array.isArray(src.holidays) && src.holidays.length
+    ? src.holidays
+    : E.SEED_HOLIDAYS.map(function(h){ return {id: hid(), date: h.date, name: h.name}; });
+  state.holidays.forEach(function(h){ if(!h.id) h.id = hid(); });
+  return true;
+}
+function hid(){ return 'h' + Math.random().toString(36).slice(2, 9); }
+
 function load(){
   return openDb().then(function(d){ db = d; return dbGet('state'); }).then(function(v){
     var ls = null;
@@ -381,48 +493,31 @@ function load(){
     var b = (ls && Array.isArray(ls.entries)) ? ls : null;
     var pick = a || b;
     if(a && b && b.entries.length > a.entries.length) pick = b;
-    if(pick){
-      state.entries = (pick.entries || []).map(upgrade);
-      state.lastBackup = pick.lastBackup || null;
-      state.anchor = pick.anchor || DEFAULT_ANCHOR;
-    }
+    if(!adopt(pick)) adopt({entries: []});
     if(!a && pick) save();
   });
 }
 
-/* Entries from the daily-TIL version carry a stored `til` figure that no
-   longer means anything. Keep the hours, drop the rest. */
-function upgrade(e){
-  if(!e || !e.type) return e;
-  if(e.type === 'work' && typeof e.hours !== 'number'){
-    e.hours = E.workedHours({s1:e.s1, e1:e.e1, s2:e.s2, e2:e.e2, lunch:e.lunch});
-  }
-  if(e.type === 'work') delete e.til;
-  return e;
-}
-
 /* ---------- helpers ---------- */
 
-var E = window.__engine;
-
+function cfg(){ return E.cfgOf(state.settings); }
 function todayISO(){
   var d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 }
+function asDate(isoStr){
+  var p = isoStr.split('-');
+  return new Date(+p[0], +p[1]-1, +p[2]);
+}
 function shortDate(isoStr){
-  var p = isoStr.split('-');
-  return new Date(+p[0], +p[1]-1, +p[2]).toLocaleDateString('en-AU',{weekday:'short', day:'numeric', month:'short'});
+  return asDate(isoStr).toLocaleDateString('en-AU',{weekday:'short', day:'numeric', month:'short'});
 }
-function weekdayName(isoStr){
-  var p = isoStr.split('-');
-  return new Date(+p[0], +p[1]-1, +p[2]).toLocaleDateString('en-AU',{weekday:'long'});
-}
+function weekdayName(isoStr){ return asDate(isoStr).toLocaleDateString('en-AU',{weekday:'long'}); }
 function rangeLabel(a,b){
-  var pa = a.split('-'), pb = b.split('-');
-  var da = new Date(+pa[0], +pa[1]-1, +pa[2]), dbb = new Date(+pb[0], +pb[1]-1, +pb[2]);
   var o = {day:'numeric', month:'short'};
-  return da.toLocaleDateString('en-AU',o) + ' – ' + dbb.toLocaleDateString('en-AU',o);
+  return asDate(a).toLocaleDateString('en-AU',o) + ' – ' + asDate(b).toLocaleDateString('en-AU',o);
 }
+function periodWord(){ return cfg().periodDays === 7 ? 'week' : 'fortnight'; }
 function esc(s){
   return String(s).replace(/[&<>"]/g, function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
@@ -437,54 +532,52 @@ function sessions(e){
   if(e.s2 && e.e2) s += ' · ' + e.s2 + '–' + e.e2;
   return s;
 }
-function isWeekendIso(isoStr){
-  var d = E.dow(E.dnum(isoStr));
-  return d === 0 || d === 6;
-}
+function holMap(){ return E.holidayMap(state.holidays); }
 
 /* ---------- render ---------- */
 
 function render(){
-  var L = E.ledger(state.entries, state.anchor, todayISO());
+  var c = cfg(), L = E.ledger(state.entries, c, state.holidays, todayISO());
 
   var amt = $('bal');
-  amt.innerHTML = E.fmt(L.banked) + '<span class="u">hrs</span>';
-  amt.className = 'amt tnum' + (L.banked < -0.05 ? ' neg' : '');
+  amt.innerHTML = E.fmt(L.balance) + '<span class="u">hrs</span>';
+  amt.className = 'amt tnum' + (L.balance < -0.05 ? ' neg' : '');
+  $('balsub').textContent = !L.settledTo ? 'Nothing logged yet'
+    : (L.settledTo === todayISO() ? 'Counted up to and including today'
+                                  : 'Counted up to ' + shortDate(L.settledTo));
 
-  var done = L.periods.filter(function(p){ return p.index < L.currentIndex; }).length;
-  $('balsub').textContent = done
-    ? 'After ' + done + (done === 1 ? ' completed fortnight' : ' completed fortnights')
-    : 'No completed fortnights yet';
+  renderGaps(L);
 
-  var c = L.current;
-  $('pCap').textContent = 'Fortnight ' + rangeLabel(c.start, c.end);
-  $('pReq').textContent = E.fmt(c.required);
-  $('pWorked').textContent = E.fmt(c.worked);
-  $('pLeaveRow').hidden = c.leave < 0.05;
-  $('pLeave').textContent = E.fmt(c.leave);
-  $('pTilRow').hidden = c.tilTaken < 0.05;
-  $('pTil').textContent = E.fmt(c.tilTaken);
+  var p = L.current;
+  $('pCap').textContent = 'This ' + periodWord() + ', ' + rangeLabel(p.start, p.end);
+  $('pReq').textContent = E.fmt(p.required);
+  $('pWorked').textContent = E.fmt(p.worked);
+  $('pLeaveRow').hidden = p.leave < 0.05;
+  $('pLeave').textContent = E.fmt(p.leave);
+  $('pTilRow').hidden = p.tilTaken < 0.05;
+  $('pTil').textContent = E.fmt(p.tilTaken);
 
-  var short = E.r2(c.required - c.counted);
   var pos = $('pPos');
-  if(short > 0.05){
+  if(p.stillToWork > 0.05){
     $('pLabel').textContent = 'Still to work';
-    pos.textContent = E.fmt(short);
+    pos.textContent = E.fmt(p.stillToWork);
     pos.className = '';
   } else {
-    $('pLabel').textContent = 'Fortnight so far';
-    pos.textContent = signed(c.tilChange);
-    pos.className = c.tilChange > 0.05 ? 'up' : (c.tilChange < -0.05 ? 'down' : '');
+    $('pLabel').textContent = 'Over the ' + periodWord();
+    pos.textContent = signed(E.r2(p.counted - p.required));
+    pos.className = 'up';
   }
 
   var why = $('pWhy');
-  if(c.holidays.length){
+  if(p.holidays.length){
     why.hidden = false;
-    why.textContent = c.holidays.map(function(h){ return h.name; }).join(' and ') +
-      ' — ' + E.fmt(76 - c.required) + ' hrs off the fortnight';
+    var cut = E.r2(p.holidays.length * c.hoursPerDay);
+    why.textContent = p.holidays.map(function(h){ return h.name; }).join(' and ') +
+      ' — ' + E.fmt(cut) + ' hrs off the ' + periodWord();
   } else why.hidden = true;
 
   renderEntries(L);
+  renderFooter(c);
 
   var stale = $('stale');
   if(state.entries.length && (!state.lastBackup || (Date.now() - state.lastBackup) > 2592000000)){
@@ -492,77 +585,107 @@ function render(){
     stale.textContent = state.lastBackup ? 'Last backup was over a month ago.' : 'You haven’t made a backup yet.';
   } else stale.hidden = true;
 
-  var legacy = state.entries.filter(function(e){ return E.periodOf(e.date, state.anchor) < 0; });
+  var legacy = state.entries.filter(function(e){ return E.periodOf(e.date, c) < 0; });
   $('legacyCount').textContent = legacy.length
-    ? legacy.length + (legacy.length === 1 ? ' record sits' : ' records sit') + ' before the period start. They are listed and exportable, but never counted in the balance.'
-    : 'Nothing is recorded before the period start.';
+    ? legacy.length + (legacy.length === 1 ? ' record sits' : ' records sit') + ' before your period start. They are listed and exportable, but never counted in the balance.'
+    : 'Nothing is recorded before your period start.';
   $('btnTrim').hidden = !legacy.length;
+  $('legacySummary').textContent = 'Older records' + (legacy.length ? ' (' + legacy.length + ')' : '');
+}
+
+function renderGaps(L){
+  var box = $('gapBox'), n = L.unlogged.length;
+  if(!n){ box.hidden = true; return; }
+  box.hidden = false;
+  $('gapTitle').textContent = n === 1
+    ? 'One working day is not logged'
+    : n + ' working days are not logged';
+  var show = L.unlogged.slice(-6).reverse();
+  $('gapBtns').innerHTML = show.map(function(d){
+    return '<button type="button" class="sm" data-gap="' + d + '">' + shortDate(d) + '</button>';
+  }).join('') + (n > show.length ? '<button type="button" class="sm" disabled>and ' + (n - show.length) + ' more</button>' : '');
 }
 
 function renderEntries(L){
-  var box = $('entries');
-  if(!state.entries.length){
-    box.innerHTML = '<div class="empty">Nothing logged yet. Tap “Log a day” after work and it takes about ten seconds.</div>';
-    return;
-  }
+  var c = cfg();
   var groups = {};
   state.entries.forEach(function(e){
-    var i = E.periodOf(e.date, state.anchor);
+    var i = E.periodOf(e.date, c);
     var key = i < 0 ? 'legacy' : i;
     (groups[key] = groups[key] || []).push(e);
   });
-  var idxs = Object.keys(groups).filter(function(k){ return k !== 'legacy'; })
-    .map(Number).sort(function(a,b){ return b - a; });
 
+  // The period in progress stays open; everything older folds away so the
+  // export, backup and settings panels are a short scroll from the top.
+  var cur = L.currentIndex;
+  var curHtml = periodBlock(L.current, groups[cur] || [], true);
+  $('current').innerHTML = groups[cur] && groups[cur].length ? curHtml
+    : curHtml + '<div class="empty">Nothing logged in this ' + periodWord() + ' yet.</div>';
+
+  var older = Object.keys(groups).filter(function(k){ return k !== 'legacy' && +k !== cur; })
+    .map(Number).sort(function(a,b){ return b - a; });
   var html = '';
-  idxs.forEach(function(i){
-    var s = E.summarise(state.entries, i, state.anchor);
-    var left = E.r2(s.required - s.counted);
-    var cls, text;
-    if(i === L.currentIndex && left > 0.05){
-      // Mid-fortnight the shortfall is just hours not worked yet, not a loss.
-      cls = 'flat';
-      text = E.fmt(left) + ' hrs to go';
-    } else {
-      cls = s.tilChange > 0.05 ? 'up' : (s.tilChange < -0.05 ? 'down' : 'flat');
-      text = signed(s.tilChange) + ' hrs' + (i === L.currentIndex ? ' so far' : '');
-    }
-    html += '<div class="phead"><span class="pt">' + rangeLabel(s.start, s.end) + '</span>' +
-      '<span class="pv ' + cls + '">' + text + '</span></div>';
-    html += rowsFor(groups[i]);
+  older.forEach(function(i){
+    var s = E.summarisePeriod(state.entries, i, c, holMap(), todayISO());
+    html += periodBlock(s, groups[i], false);
   });
   if(groups.legacy){
-    html += '<div class="phead"><span class="pt">Earlier records</span>' +
-      '<span class="pv flat">not counted</span></div>';
-    html += rowsFor(groups.legacy);
+    html += '<div class="phead"><span class="pt">Before your period start</span>' +
+      '<span class="pv flat">not counted</span></div>' + rowsFor(groups.legacy, c);
   }
-  box.innerHTML = html;
+
+  var wrap = $('olderWrap');
+  if(!html){ wrap.hidden = true; $('older').innerHTML = ''; return; }
+  wrap.hidden = false;
+  var count = older.length + (groups.legacy ? 1 : 0);
+  $('olderSummary').textContent = 'Earlier ' + periodWord() + 's (' + count + ')';
+  $('older').innerHTML = html;
 }
 
-function rowsFor(list){
+function periodBlock(s, list, isCurrent){
+  var cls = s.tilChange > 0.05 ? 'up' : (s.tilChange < -0.05 ? 'down' : 'flat');
+  var text = signed(s.tilChange) + ' hrs' + (isCurrent ? ' so far' : '');
+  return '<div class="phead"><span class="pt">' + rangeLabel(s.start, s.end) + '</span>' +
+    '<span class="pv ' + cls + '">' + text + '</span></div>' + rowsFor(list, cfg());
+}
+
+function rowsFor(list, c){
+  var hol = holMap();
   return list.slice().sort(function(a,b){
     return a.date === b.date ? b.id - a.id : (a.date < b.date ? 1 : -1);
   }).map(function(e){
-    var tag = e.ph ? '<span class="tag">' + esc(e.ph) + '</span>' : '';
-    var wk = isWeekendIso(e.date) ? ' wknd' : '';
+    var tag = hol[e.date] ? '<span class="tag">' + esc(hol[e.date]) + '</span>' : '';
+    var off = E.isWorkDay(E.dnum(e.date), c) ? '' : ' off';
     var note = e.notes ? '<div class="n">' + esc(e.notes) + '</div>' : '';
     if(e.type === 'work'){
-      return '<div class="day' + wk + '" data-id="' + e.id + '"><div class="body">' +
+      return '<div class="day' + off + '" data-id="' + e.id + '"><div class="body">' +
         '<div class="d">' + shortDate(e.date) + tag + '</div>' +
         '<div class="t">' + sessions(e) + '</div>' + note +
         '</div><div class="v plain">' + E.fmt(e.hours) + '</div></div>';
     }
     if(e.type === 'leave'){
-      return '<div class="day' + wk + '" data-id="' + e.id + '"><div class="body">' +
+      return '<div class="day' + off + '" data-id="' + e.id + '"><div class="body">' +
         '<div class="d">' + shortDate(e.date) + tag + '</div>' +
         '<div class="t">' + esc(e.kind || 'Leave') + ' leave</div>' + note +
         '</div><div class="v plain">' + E.fmt(e.hours) + '</div></div>';
     }
-    return '<div class="day' + wk + '" data-id="' + e.id + '"><div class="body">' +
+    return '<div class="day' + off + '" data-id="' + e.id + '"><div class="body">' +
       '<div class="d">' + shortDate(e.date) + tag + '</div>' +
       '<div class="t">TIL taken</div>' + note +
       '</div><div class="v debit">−' + E.fmt(e.hours) + '</div></div>';
   }).join('');
+}
+
+function renderFooter(c){
+  var names = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var order = [1,2,3,4,5,6,0].filter(function(d){ return c.workDays.indexOf(d) !== -1; });
+  var dayList = order.map(function(d){ return names[d]; }).join(', ');
+  $('footRule').textContent = E.fmt(c.hoursPerDay) + ' hours a day on ' + dayList +
+    ', ' + E.fmt(E.periodNominal(c)) + ' a ' + periodWord() +
+    '. A public holiday on a day you work removes that day’s hours. Anything past the day’s hours becomes TIL, and anything short comes off.';
+  $('footFits').textContent = 'Set your own hours, working days and public holidays under ' +
+    'Your working pattern. Rotating days off and irregular rosters are not supported — ' +
+    'the same days are assumed every period.';
 }
 
 /* ---------- forms ---------- */
@@ -570,24 +693,29 @@ function rowsFor(list){
 function liveTotal(){
   var f = {s1:$('s1').value, e1:$('e1').value, s2:$('s2').value, e2:$('e2').value,
            lunch: parseFloat($('lunch').value) || 0};
+  var date = $('wDate').value || todayISO();
   if(!f.s1 || !f.e1){ $('wLive').textContent = 'Enter a start and finish to see the total.'; return; }
   var h = E.workedHours(f);
   if(h <= 0){ $('wLive').textContent = 'That comes to nothing once lunch is taken off.'; return; }
-  var i = E.periodOf($('wDate').value || todayISO(), state.anchor);
-  if(i < 0){ $('wLive').innerHTML = '<strong>' + E.fmt(h) + '</strong> hrs — before the period start, so not counted.'; return; }
-  var others = state.entries.filter(function(e){ return e.id !== editId; });
-  var before = E.summarise(others, i, state.anchor);
-  var after = E.summarise(others.concat([{id:0, type:'work', date:$('wDate').value, hours:h}]), i, state.anchor);
-  var left = E.r2(after.required - after.counted);
-  $('wLive').innerHTML = '<strong>' + E.fmt(h) + '</strong> hrs. Fortnight ' +
-    (left > 0.05 ? 'still needs <strong>' + E.fmt(left) + '</strong> hrs'
-                 : 'stands at <strong>' + signed(after.tilChange) + '</strong> hrs TIL');
+  var c = cfg();
+  if(E.periodOf(date, c) < 0){
+    $('wLive').innerHTML = '<strong>' + E.fmt(h) + '</strong> hrs — before your period start, so not counted.';
+    return;
+  }
+  var target = E.targetFor(E.dnum(date), c, holMap());
+  var others = state.entries.filter(function(e){ return e.id !== editId && e.date === date; });
+  var already = others.reduce(function(a,e){ return a + (e.type === 'work' ? e.hours : e.hours); }, 0);
+  var til = others.reduce(function(a,e){ return a + (e.type === 'til' ? e.hours : 0); }, 0);
+  var net = E.r2(already + h - target - til);
+  $('wLive').innerHTML = '<strong>' + E.fmt(h) + '</strong> hrs. ' +
+    (target > 0 ? 'Owed ' + E.fmt(target) + ' that day, so ' : 'No hours owed that day, so ') +
+    'this day is <strong>' + signed(net) + '</strong> hrs.';
 }
 
 function checkPh(){
-  var name = E.HOLIDAYS[$('wDate').value];
+  var name = holMap()[$('wDate').value];
   var el = $('wPh');
-  if(name){ el.hidden = false; el.textContent = name + ' — public holiday'; }
+  if(name){ el.hidden = false; el.textContent = name + ' — public holiday, no hours owed'; }
   else el.hidden = true;
 }
 
@@ -596,7 +724,7 @@ function hideAll(){
   editId = null;
 }
 
-function openWork(entry){
+function openWork(entry, presetDate){
   hideAll();
   $('workSheet').hidden = false;
   editId = entry ? entry.id : null;
@@ -604,7 +732,7 @@ function openWork(entry){
   $('wSave').textContent = entry ? 'Update' : 'Save';
   $('wDelete').hidden = !entry;
   $('wDateErr').textContent = ''; $('wErr').textContent = '';
-  $('wDate').value = entry ? entry.date : todayISO();
+  $('wDate').value = entry ? entry.date : (presetDate || todayISO());
   $('s1').value = entry ? entry.s1 : '08:00';
   $('e1').value = entry ? entry.e1 : '16:30';
   $('s2').value = entry ? (entry.s2 || '') : '';
@@ -623,7 +751,7 @@ function openTil(entry){
   $('tDelete').hidden = !entry;
   $('tDateErr').textContent = ''; $('tHoursErr').textContent = '';
   $('tDate').value = entry ? entry.date : todayISO();
-  $('tHours').value = entry ? entry.hours : 7.6;
+  $('tHours').value = entry ? entry.hours : cfg().hoursPerDay;
   $('tNotes').value = entry ? (entry.notes || '') : '';
   $('tilSheet').scrollIntoView({block:'nearest'});
 }
@@ -637,7 +765,7 @@ function openLeave(entry){
   $('lDateErr').textContent = ''; $('lHoursErr').textContent = '';
   $('lDate').value = entry ? entry.date : todayISO();
   $('lKind').value = entry ? (entry.kind || 'Annual') : 'Annual';
-  $('lHours').value = entry ? entry.hours : 7.6;
+  $('lHours').value = entry ? entry.hours : cfg().hoursPerDay;
   $('lNotes').value = entry ? (entry.notes || '') : '';
   $('leaveSheet').scrollIntoView({block:'nearest'});
 }
@@ -664,7 +792,7 @@ $('workSheet').addEventListener('submit', function(ev){
   if(h <= 0){ $('wErr').textContent = 'That comes to zero hours once lunch is taken off.'; return; }
   commit({id: editId || Date.now(), type:'work', date:date,
     s1:f.s1, e1:f.e1, s2:f.s2 || '', e2:f.e2 || '', lunch:f.lunch, hours:h,
-    notes: $('wNotes').value.trim(), ph: E.HOLIDAYS[date] || ''});
+    notes: $('wNotes').value.trim()});
 });
 
 $('tilSheet').addEventListener('submit', function(ev){
@@ -674,7 +802,7 @@ $('tilSheet').addEventListener('submit', function(ev){
   if(!date){ $('tDateErr').textContent = 'Pick a date.'; return; }
   if(!h || h <= 0){ $('tHoursErr').textContent = 'Enter how many hours you took.'; return; }
   commit({id: editId || Date.now(), type:'til', date:date, hours:E.r2(h),
-    notes: $('tNotes').value.trim(), ph: E.HOLIDAYS[date] || ''});
+    notes: $('tNotes').value.trim()});
 });
 
 $('leaveSheet').addEventListener('submit', function(ev){
@@ -684,7 +812,7 @@ $('leaveSheet').addEventListener('submit', function(ev){
   if(!date){ $('lDateErr').textContent = 'Pick a date.'; return; }
   if(!h || h <= 0){ $('lHoursErr').textContent = 'Enter how many hours.'; return; }
   commit({id: editId || Date.now(), type:'leave', date:date, hours:E.r2(h),
-    kind: $('lKind').value, notes: $('lNotes').value.trim(), ph: E.HOLIDAYS[date] || ''});
+    kind: $('lKind').value, notes: $('lNotes').value.trim()});
 });
 
 function removeCurrent(){
@@ -707,88 +835,214 @@ $('wDate').addEventListener('change', function(){ checkPh(); liveTotal(); });
   $(id).addEventListener('change', liveTotal);
 });
 
-$('entries').addEventListener('click', function(ev){
+$('gapBtns').addEventListener('click', function(ev){
+  var b = ev.target.closest('[data-gap]');
+  if(b) openWork(null, b.getAttribute('data-gap'));
+});
+
+function rowClick(ev){
   var row = ev.target.closest('.day');
   if(!row) return;
-  var id = +row.getAttribute('data-id');
-  var e = state.entries.find(function(x){ return x.id === id; });
+  var id = row.getAttribute('data-id');
+  var e = state.entries.find(function(x){ return String(x.id) === id; });
   if(!e) return;
   if(e.type === 'work') openWork(e);
   else if(e.type === 'leave') openLeave(e);
   else openTil(e);
+}
+$('current').addEventListener('click', rowClick);
+$('older').addEventListener('click', rowClick);
+
+/* ---------- settings ---------- */
+
+function fillSettings(){
+  var c = cfg();
+  $('setHours').value = c.hoursPerDay;
+  $('setPeriod').value = String(c.periodDays);
+  $('setAnchor').value = c.anchor;
+  draftDays = c.workDays.slice();
+  paintDays();
+  previewSettings();
+}
+function paintDays(){
+  Array.prototype.forEach.call($('setDays').querySelectorAll('button'), function(b){
+    b.setAttribute('aria-pressed', draftDays.indexOf(+b.getAttribute('data-d')) !== -1 ? 'true' : 'false');
+  });
+}
+$('setDays').addEventListener('click', function(ev){
+  var b = ev.target.closest('button[data-d]');
+  if(!b) return;
+  var d = +b.getAttribute('data-d'), i = draftDays.indexOf(d);
+  if(i === -1) draftDays.push(d); else draftDays.splice(i, 1);
+  paintDays(); previewSettings();
+});
+['setHours','setPeriod','setAnchor'].forEach(function(id){
+  $(id).addEventListener('input', previewSettings);
+  $(id).addEventListener('change', previewSettings);
+});
+
+function draftCfg(){
+  return E.cfgOf({
+    hoursPerDay: parseFloat($('setHours').value),
+    workDays: draftDays,
+    periodDays: +$('setPeriod').value,
+    anchor: $('setAnchor').value || cfg().anchor
+  });
+}
+function previewSettings(){
+  var h = parseFloat($('setHours').value);
+  if(!draftDays || !draftDays.length || !(h > 0)){
+    $('setPreview').textContent = 'Pick your hours and at least one working day.';
+    return;
+  }
+  var d = draftCfg();
+  var word = d.periodDays === 7 ? 'week' : 'fortnight';
+  var per = d.workDays.length * (d.periodDays / 7);
+  var anchorDay = $('setAnchor').value ? weekdayName($('setAnchor').value) : '';
+  $('setPreview').innerHTML = '<strong>' + E.fmt(E.periodNominal(d)) + '</strong> hrs a ' + word +
+    ', over ' + per + ' working day' + (per === 1 ? '' : 's') +
+    (anchorDay ? '. Periods start on a ' + anchorDay + '.' : '.');
+}
+
+$('btnSaveSettings').addEventListener('click', function(){
+  $('setHoursErr').textContent = ''; $('setDaysErr').textContent = ''; $('setAnchorErr').textContent = '';
+  var h = parseFloat($('setHours').value);
+  var ok = true;
+  if(!(h > 0) || h > 24){ $('setHoursErr').textContent = 'Enter the hours in one working day.'; ok = false; }
+  if(!draftDays.length){ $('setDaysErr').textContent = 'Pick at least one day.'; ok = false; }
+  if(!$('setAnchor').value){ $('setAnchorErr').textContent = 'Pick the first day of a period.'; ok = false; }
+  if(!ok) return;
+  state.settings = {
+    hoursPerDay: E.r2(h),
+    workDays: draftDays.slice().sort(),
+    periodDays: +$('setPeriod').value,
+    anchor: $('setAnchor').value
+  };
+  save(); render(); setExportPreset('this');
+  $('setSaid').className = 'said';
+  $('setSaid').textContent = 'Saved. Everything has been recalculated.';
+});
+
+/* ---------- public holidays ---------- */
+
+function renderHolidays(){
+  var list = state.holidays.slice().sort(function(a,b){ return a.date < b.date ? -1 : 1; });
+  var html = '', year = null;
+  list.forEach(function(h){
+    var y = (h.date || '').slice(0,4);
+    if(y !== year){ year = y; html += '<div class="yr">' + esc(y || 'No date') + '</div>'; }
+    html += '<div class="hol" data-hid="' + h.id + '">' +
+      '<input type="date" value="' + esc(h.date) + '" data-f="date" aria-label="Date">' +
+      '<input type="text" value="' + esc(h.name) + '" data-f="name" aria-label="Name">' +
+      '<button type="button" data-del="' + h.id + '" aria-label="Remove">×</button>' +
+      '</div>';
+  });
+  $('holList').innerHTML = html || '<p>No public holidays set. Your periods will ask for full hours every time.</p>';
+  $('holSummary').textContent = 'Public holidays (' + state.holidays.length + ')';
+}
+
+$('holList').addEventListener('change', function(ev){
+  var row = ev.target.closest('[data-hid]');
+  if(!row) return;
+  var h = state.holidays.find(function(x){ return x.id === row.getAttribute('data-hid'); });
+  if(!h) return;
+  var f = ev.target.getAttribute('data-f');
+  if(f === 'date') h.date = ev.target.value;
+  if(f === 'name') h.name = ev.target.value.trim() || 'Public holiday';
+  save(); render();
+  $('holSaid').className = 'said';
+  $('holSaid').textContent = 'Saved.';
+});
+$('holList').addEventListener('click', function(ev){
+  var b = ev.target.closest('[data-del]');
+  if(!b) return;
+  var id = b.getAttribute('data-del');
+  state.holidays = state.holidays.filter(function(h){ return h.id !== id; });
+  save(); renderHolidays(); render();
+  $('holSaid').className = 'said';
+  $('holSaid').textContent = 'Removed.';
+});
+$('btnAddHol').addEventListener('click', function(){
+  state.holidays.push({id: hid(), date: todayISO(), name: 'New holiday'});
+  save(); renderHolidays(); render();
+  $('holSaid').className = 'said';
+  $('holSaid').textContent = 'Added at today’s date — change it below.';
+  var rows = $('holList').querySelectorAll('[data-hid]');
+  if(rows.length) rows[rows.length-1].scrollIntoView({block:'nearest'});
+});
+$('btnResetHol').addEventListener('click', function(){
+  state.holidays = E.SEED_HOLIDAYS.map(function(h){ return {id: hid(), date: h.date, name: h.name}; });
+  save(); renderHolidays(); render();
+  $('holSaid').className = 'said';
+  $('holSaid').textContent = 'Reset to the Victorian dates for 2026 and 2027.';
 });
 
 /* ---------- export ---------- */
 
 function setRange(a,b){ $('fromDate').value = a; $('toDate').value = b; $('csvSaid').textContent = ''; }
-
+function setExportPreset(p){
+  var c = cfg(), cur = E.periodOf(todayISO(), c);
+  if(p === 'this') setRange(E.iso(E.periodStart(cur, c)), E.iso(E.periodEnd(cur, c)));
+  else if(p === 'last') setRange(E.iso(E.periodStart(cur-1, c)), E.iso(E.periodEnd(cur-1, c)));
+  else if(p === 'q') setRange(E.iso(E.dnum(todayISO()) - 92), todayISO());
+  else {
+    var ds = state.entries.map(function(e){ return e.date; }).sort();
+    setRange(ds[0] || todayISO(), ds[ds.length-1] || todayISO());
+  }
+}
 document.querySelectorAll('[data-preset]').forEach(function(btn){
-  btn.addEventListener('click', function(){
-    var p = btn.getAttribute('data-preset');
-    var cur = E.periodOf(todayISO(), state.anchor);
-    if(p === 'this'){
-      setRange(E.iso(E.periodStart(cur, state.anchor)), E.iso(E.periodStart(cur, state.anchor) + 13));
-    } else if(p === 'last'){
-      setRange(E.iso(E.periodStart(cur-1, state.anchor)), E.iso(E.periodStart(cur-1, state.anchor) + 13));
-    } else if(p === 'q'){
-      var t = E.dnum(todayISO());
-      setRange(E.iso(t - 92), todayISO());
-    } else {
-      var ds = state.entries.map(function(e){ return e.date; }).sort();
-      setRange(ds[0] || todayISO(), ds[ds.length-1] || todayISO());
-    }
-  });
+  btn.addEventListener('click', function(){ setExportPreset(btn.getAttribute('data-preset')); });
 });
+
+function q(v){ return '"' + String(v).replace(/"/g,'""') + '"'; }
 
 function buildCsv(){
   var a = $('fromDate').value, b = $('toDate').value;
   if(!a || !b) return {err:'Pick both a from and a to date.'};
   if(a > b) return {err:'The from date is after the to date.'};
+  var c = cfg(), hol = holMap(), today = todayISO();
   var rows = state.entries.filter(function(e){ return e.date >= a && e.date <= b; })
     .sort(function(x,y){ return x.date === y.date ? x.id - y.id : (x.date < y.date ? -1 : 1); });
   if(!rows.length) return {err:'No entries between those dates.'};
 
   var out = [];
-  out.push(['Hours and TIL', rangeLabel(a,b)].map(q).join(','));
+  out.push([ 'Hours and TIL', rangeLabel(a,b) ].map(q).join(','));
+  out.push([ E.fmt(c.hoursPerDay) + ' hrs a working day', E.fmt(E.periodNominal(c)) + ' hrs a ' + periodWord() ].map(q).join(','));
   out.push('');
   out.push(['Date','Day','Type','Start','Finish','Later start','Later finish','Lunch','Hours','Public holiday','Notes'].map(q).join(','));
   rows.forEach(function(e){
     var day = weekdayName(e.date);
-    var c;
-    if(e.type === 'work') c = [e.date, day, 'Worked', e.s1, e.e1, e.s2||'', e.e2||'', e.lunch, e.hours, e.ph||'', e.notes||''];
-    else if(e.type === 'leave') c = [e.date, day, (e.kind||'Other') + ' leave', '','','','','', e.hours, e.ph||'', e.notes||''];
-    else c = [e.date, day, 'TIL taken', '','','','','', e.hours, e.ph||'', e.notes||''];
-    out.push(c.map(q).join(','));
+    var cells;
+    if(e.type === 'work') cells = [e.date, day, 'Worked', e.s1, e.e1, e.s2||'', e.e2||'', e.lunch, e.hours, hol[e.date]||'', e.notes||''];
+    else if(e.type === 'leave') cells = [e.date, day, (e.kind||'Other') + ' leave', '','','','','', e.hours, hol[e.date]||'', e.notes||''];
+    else cells = [e.date, day, 'TIL taken', '','','','','', e.hours, hol[e.date]||'', e.notes||''];
+    out.push(cells.map(q).join(','));
   });
 
-  /* Fortnight block — the part a manager actually reads. */
   var seen = {};
   rows.forEach(function(e){
-    var i = E.periodOf(e.date, state.anchor);
+    var i = E.periodOf(e.date, c);
     if(i >= 0) seen[i] = true;
   });
   var idxs = Object.keys(seen).map(Number).sort(function(x,y){ return x - y; });
   if(idxs.length){
-    var L = E.ledger(state.entries, state.anchor, todayISO());
     out.push('');
-    out.push(['Fortnight','Public holidays','Required','Worked','Leave','TIL taken','TIL change','Status'].map(q).join(','));
+    out.push([ periodWord() === 'week' ? 'Week' : 'Fortnight',
+      'Public holidays','Required','Worked','Leave','TIL taken','TIL change','Status'].map(q).join(','));
     var net = 0;
     idxs.forEach(function(i){
-      // A fortnight still running has no final figure; say so rather than
-      // letting a mid-period shortfall read as a loss.
-      var done = i < L.currentIndex;
-      var s = E.summarise(state.entries, i, state.anchor);
-      if(done) net += s.tilChange;
+      var s = E.summarisePeriod(state.entries, i, c, hol, today);
+      if(s.complete) net += s.tilChange;
       out.push([s.start + ' to ' + s.end, s.holidays.map(function(h){ return h.name; }).join('; '),
         s.required, s.worked, s.leave, s.tilTaken, s.tilChange,
-        done ? 'Complete' : 'In progress'].map(q).join(','));
+        s.complete ? 'Complete' : 'In progress'].map(q).join(','));
     });
-    out.push(['Net change over completed fortnights','','','','','', E.r2(net), ''].map(q).join(','));
-    out.push(['Banked balance at ' + todayISO(),'','','','','', L.banked, ''].map(q).join(','));
+    var L = E.ledger(state.entries, c, state.holidays, today);
+    out.push(['Net change over completed ' + periodWord() + 's','','','','','', E.r2(net), ''].map(q).join(','));
+    out.push(['Balance at ' + today,'','','','','', L.balance, ''].map(q).join(','));
   }
   return {text: out.join('\r\n'), name: 'hours-' + a + '-to-' + b + '.csv'};
 }
-function q(v){ return '"' + String(v).replace(/"/g,'""') + '"'; }
 
 $('btnCsv').addEventListener('click', function(){
   var r = buildCsv();
@@ -799,16 +1053,16 @@ $('btnCsv').addEventListener('click', function(){
   a.href = url; a.download = r.name; a.rel = 'noopener';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
-  $('csvSaid').textContent = 'Downloaded ' + r.name;
   $('csvSaid').className = 'said';
+  $('csvSaid').textContent = 'Downloaded ' + r.name;
 });
 
 $('btnCopyCsv').addEventListener('click', function(){
   var r = buildCsv();
   if(r.err){ $('csvSaid').textContent = r.err; $('csvSaid').className = 'said bad'; return; }
   copyText(r.text, function(ok){
-    $('csvSaid').textContent = ok ? 'Copied. Paste into an email or spreadsheet.' : 'Couldn’t copy — use Download instead.';
     $('csvSaid').className = ok ? 'said' : 'said bad';
+    $('csvSaid').textContent = ok ? 'Copied. Paste into an email or spreadsheet.' : 'Couldn’t copy — use Download instead.';
   });
 });
 
@@ -834,7 +1088,9 @@ $('btnBackup').addEventListener('click', function(){
   var box = $('backupBox');
   box.hidden = !box.hidden;
   if(!box.hidden){
-    $('backup').value = JSON.stringify({v:2, anchor: state.anchor, entries: state.entries});
+    $('backup').value = JSON.stringify({
+      v: 3, settings: cfg(), holidays: state.holidays, entries: state.entries
+    });
     $('said').textContent = '';
   }
 });
@@ -842,42 +1098,47 @@ $('btnBackup').addEventListener('click', function(){
 $('btnCopy').addEventListener('click', function(){
   copyText($('backup').value, function(ok){
     if(ok){ state.lastBackup = Date.now(); save(); render(); }
-    $('said').textContent = ok ? 'Copied. Paste it into Notes.' : 'Select the text and copy it by hand.';
     $('said').className = ok ? 'said' : 'said bad';
+    $('said').textContent = ok ? 'Copied. Paste it into Notes.' : 'Select the text and copy it by hand.';
   });
 });
 
 $('btnRestore').addEventListener('click', function(){
   var parsed;
   try{ parsed = JSON.parse($('backup').value.trim()); }
-  catch(e){ $('said').textContent = 'That text isn’t a backup this app can read.'; $('said').className = 'said bad'; return; }
+  catch(e){ $('said').className = 'said bad'; $('said').textContent = 'That text isn’t a backup this app can read.'; return; }
   var list = Array.isArray(parsed) ? parsed : parsed.entries;
-  if(!Array.isArray(list)){ $('said').textContent = 'That text isn’t a backup this app can read.'; $('said').className = 'said bad'; return; }
+  if(!Array.isArray(list)){ $('said').className = 'said bad'; $('said').textContent = 'That text isn’t a backup this app can read.'; return; }
   var have = {};
   state.entries.forEach(function(e){ have[e.id] = true; });
   var added = 0;
   list.forEach(function(e){
     if(!e || !e.date || have[e.id]) return;
-    state.entries.push(upgrade(e)); have[e.id] = true; added++;
+    if(e.type === 'work' && typeof e.hours !== 'number'){
+      e.hours = E.workedHours({s1:e.s1, e1:e.e1, s2:e.s2, e2:e.e2, lunch:e.lunch});
+    }
+    if(e.type === 'work') delete e.til;
+    state.entries.push(e); have[e.id] = true; added++;
   });
-  save(); render();
+  var extras = [];
+  if(!Array.isArray(parsed)){
+    if(parsed.settings){ state.settings = parsed.settings; extras.push('working pattern'); }
+    if(Array.isArray(parsed.holidays) && parsed.holidays.length){
+      state.holidays = parsed.holidays.map(function(h){ return {id: h.id || hid(), date: h.date, name: h.name}; });
+      extras.push('public holidays');
+    }
+  }
+  save(); fillSettings(); renderHolidays(); render();
   $('said').className = 'said';
-  $('said').textContent = added ? 'Added ' + added + (added === 1 ? ' entry.' : ' entries.')
-    : 'Nothing new in that text — everything was already here.';
+  $('said').textContent = (added ? 'Added ' + added + (added === 1 ? ' entry' : ' entries') : 'No new entries') +
+    (extras.length ? ', and restored your ' + extras.join(' and ') + '.' : '.');
 });
 
-/* ---------- settings ---------- */
-
-$('btnAnchor').addEventListener('click', function(){
-  var v = $('anchor').value;
-  if(!v){ $('anchorErr').textContent = 'Pick a date.'; return; }
-  if(E.dow(E.dnum(v)) !== 1){ $('anchorErr').textContent = 'That isn’t a Monday.'; return; }
-  $('anchorErr').textContent = '';
-  state.anchor = v; save(); render();
-});
+/* ---------- older records ---------- */
 
 $('btnTrim').addEventListener('click', function(){
-  var legacy = state.entries.filter(function(e){ return E.periodOf(e.date, state.anchor) < 0; });
+  var c = cfg();
+  var legacy = state.entries.filter(function(e){ return E.periodOf(e.date, c) < 0; });
   if(!trimArmed){
     trimArmed = true;
     $('btnTrim').textContent = 'Tap again to delete ' + legacy.length;
@@ -891,7 +1152,7 @@ $('btnTrim').addEventListener('click', function(){
     return;
   }
   trimArmed = false;
-  state.entries = state.entries.filter(function(e){ return E.periodOf(e.date, state.anchor) >= 0; });
+  state.entries = state.entries.filter(function(e){ return E.periodOf(e.date, c) >= 0; });
   $('btnTrim').textContent = 'Delete records before the period start';
   save(); render();
   $('trimSaid').className = 'said';
@@ -903,9 +1164,9 @@ $('btnTrim').addEventListener('click', function(){
 ['wDate','tDate','lDate'].forEach(function(id){ $(id).value = todayISO(); });
 
 load().then(function(){
-  $('anchor').value = state.anchor;
-  var cur = E.periodOf(todayISO(), state.anchor);
-  setRange(E.iso(E.periodStart(cur, state.anchor)), E.iso(E.periodStart(cur, state.anchor) + 13));
+  fillSettings();
+  renderHolidays();
+  setExportPreset('this');
   render();
   liveTotal();
 });
