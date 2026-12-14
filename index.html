@@ -127,6 +127,8 @@ summary::before{content:'\203A  ';color:var(--muted)}
 details[open] summary::before{content:'\2304  '}
 details .inner{padding-top:.9rem}
 footer{font-size:.78rem;color:var(--muted);margin-top:1.6rem;padding-bottom:1rem}
+footer p{margin:0 0 .6rem}
+footer .fits{border-left:2px solid var(--rule);border-radius:0;padding-left:.7rem;margin-bottom:0}
 @media (prefers-reduced-motion:no-preference){button{transition:background .12s ease}}
 </style>
 </head>
@@ -315,7 +317,10 @@ footer{font-size:.78rem;color:var(--muted);margin-top:1.6rem;padding-bottom:1rem
   </details>
 </div>
 
-<footer>7 hours 36 minutes a day, 76 a fortnight. Weekday public holidays cut the fortnight by 7.6 each. Anything worked past the fortnight total becomes TIL.</footer>
+<footer>
+  <p>7 hours 36 minutes a day, 76 a fortnight. Weekday public holidays cut the fortnight by 7.6 each. Anything worked past the fortnight total becomes TIL.</p>
+  <p class="fits">Built for one arrangement: full time, Monday to Friday, Victorian public holidays. If you are part time, on a nine-day fortnight, or in another state, the figures here will be wrong rather than roughly right &mdash; the holiday deductions assume you work every weekday.</p>
+</footer>
 
 </div>
 
