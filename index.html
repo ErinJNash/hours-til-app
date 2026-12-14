@@ -28,12 +28,9 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{
-  margin:0;
-  background:var(--paper);
-  color:var(--ink);
+  margin:0;background:var(--paper);color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  font-size:16px;
-  line-height:1.5;
+  font-size:16px;line-height:1.5;
   padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 48px);
 }
 .wrap{max-width:34rem;margin:0 auto;padding:0 1.15rem}
@@ -41,52 +38,48 @@ h1{font-size:1.05rem;font-weight:600;letter-spacing:-0.01em;margin:1.5rem 0 0}
 h2{font-size:.94rem;font-weight:600;margin:0 0 .7rem}
 .tnum{font-variant-numeric:tabular-nums}
 
-.ledger{
-  border-top:2px solid var(--ink);
-  border-bottom:1px solid var(--rule);
-  padding:1.1rem 0 1.2rem;
-  margin-top:.6rem;
-}
+.ledger{border-top:2px solid var(--ink);padding:1.1rem 0 1.1rem;margin-top:.6rem}
 .ledger .lbl{font-size:.82rem;color:var(--muted);margin-bottom:.15rem}
 .ledger .amt{font-size:2.9rem;line-height:1;font-weight:600;letter-spacing:-0.035em;font-variant-numeric:tabular-nums}
 .ledger .amt .u{font-size:1.1rem;font-weight:500;letter-spacing:0;margin-left:.3rem;color:var(--muted)}
 .ledger .amt.neg{color:var(--debit)}
 .ledger .sub{font-size:.82rem;color:var(--muted);margin-top:.5rem}
 
-.month{border-bottom:1px solid var(--rule);padding:.9rem 0}
-.month .row{display:flex;justify-content:space-between;font-size:.88rem;padding:.16rem 0}
-.month .row span:last-child{font-variant-numeric:tabular-nums}
-.month .cap{font-size:.78rem;color:var(--muted);margin-bottom:.4rem}
+.period{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:.9rem 0}
+.period .cap{font-size:.78rem;color:var(--muted);margin-bottom:.5rem}
+.period .row{display:flex;justify-content:space-between;font-size:.88rem;padding:.16rem 0}
+.period .row span:last-child{font-variant-numeric:tabular-nums}
+.period .row.tot{border-top:1px solid var(--rule-soft);margin-top:.4rem;padding-top:.45rem;font-weight:600}
+.period .row.tot .up{color:var(--credit)}
+.period .row.tot .down{color:var(--debit)}
+.period .why{font-size:.78rem;color:var(--flag);background:var(--flag-bg);border-radius:6px;padding:.35rem .5rem;margin-top:.55rem}
 
-.actions{display:flex;gap:.6rem;margin:1.1rem 0}
+.actions{display:flex;gap:.5rem;margin:1.1rem 0}
 button{
-  font:inherit;font-size:.92rem;font-weight:500;
+  font:inherit;font-size:.9rem;font-weight:500;
   border:1px solid var(--rule);background:var(--panel);color:var(--ink);
-  border-radius:9px;padding:.72rem .9rem;cursor:pointer;
-  min-height:44px;
+  border-radius:9px;padding:.7rem .7rem;cursor:pointer;min-height:44px;
 }
 button:active{background:#F2EFE9}
 button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .actions button{flex:1}
 button.solid{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 button.solid:active{background:#2B3A49}
-button.quiet{border-color:transparent;background:transparent;color:var(--muted);padding:.5rem .4rem;min-height:0}
+button.quiet{border-color:transparent;background:transparent;color:var(--muted);padding:.5rem .3rem;min-height:0;font-size:.85rem}
+button.danger{color:var(--debit)}
 
-.sheet{
-  background:var(--panel);border:1px solid var(--rule);border-radius:12px;
-  padding:1.05rem;margin-bottom:1.1rem;
-}
+.sheet{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:1.05rem;margin-bottom:1.1rem}
 .sheet[hidden]{display:none}
 fieldset{border:0;padding:0;margin:0 0 .2rem}
 legend{font-size:.76rem;color:var(--muted);padding:0;margin-bottom:.45rem}
 label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:.25rem}
-input,textarea{
+input,select,textarea{
   font:inherit;font-size:16px;width:100%;
   border:1px solid var(--rule);border-radius:8px;background:var(--paper);
   padding:.6rem .65rem;color:var(--ink);min-height:44px;
 }
 textarea{min-height:120px;font-size:13px;line-height:1.45;resize:vertical}
-input:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:-1px;border-color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:-1px;border-color:var(--ink)}
 .field{margin-bottom:.85rem}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .err{font-size:.8rem;color:var(--debit);margin-top:.3rem}
@@ -95,11 +88,17 @@ input:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:-1px;bord
 .live strong{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .sheet .actions{margin:1rem 0 0}
 
-.entries{margin-top:.4rem}
-.day{
-  display:flex;gap:.8rem;align-items:flex-start;
-  padding:.85rem 0;border-bottom:1px solid var(--rule-soft);
+.phead{
+  display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;
+  margin:1.5rem 0 .2rem;padding-bottom:.35rem;border-bottom:1px solid var(--rule);
 }
+.phead .pt{font-size:.82rem;font-weight:600}
+.phead .pv{font-size:.82rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pv.up{color:var(--credit)}
+.pv.down{color:var(--debit)}
+.pv.flat{color:var(--muted)}
+
+.day{display:flex;gap:.8rem;align-items:flex-start;padding:.8rem 0;border-bottom:1px solid var(--rule-soft);cursor:pointer}
 .day .body{flex:1;min-width:0}
 .day .d{font-size:.9rem;font-weight:600}
 .day .t{font-size:.84rem;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:.1rem}
@@ -107,16 +106,26 @@ input:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:-1px;bord
 .day .v{font-size:.9rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:.05rem}
 .v.credit{color:var(--credit)}
 .v.debit{color:var(--debit)}
+.v.plain{color:var(--ink)}
+.day.wknd .d::after{content:'\00a0\00b7\00a0weekend';font-weight:400;color:var(--muted);font-size:.8rem}
 .tag{display:inline-block;font-size:.68rem;font-weight:600;color:var(--flag);background:var(--flag-bg);border-radius:4px;padding:.05rem .35rem;margin-left:.35rem;vertical-align:1px}
-.tap{cursor:pointer}
 .empty{color:var(--muted);font-size:.9rem;padding:1.6rem 0;border-bottom:1px solid var(--rule-soft)}
 
-.tools{margin-top:1.6rem;border-top:1px solid var(--rule);padding-top:1.1rem}
+.tools{margin-top:1.8rem;border-top:2px solid var(--ink);padding-top:1.1rem}
 .tools p{font-size:.84rem;color:var(--muted);margin:.1rem 0 .8rem}
-.toolrow{display:flex;gap:.6rem;flex-wrap:wrap}
-.toolrow button{flex:1;min-width:8rem}
+.toolrow{display:flex;gap:.5rem;flex-wrap:wrap}
+.toolrow button{flex:1;min-width:7.5rem}
+.presets{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.8rem}
+.presets button{flex:0 1 auto;min-width:0;font-size:.82rem;padding:.45rem .6rem;min-height:0;border-radius:7px}
 .stale{font-size:.82rem;color:var(--flag);background:var(--flag-bg);border-radius:6px;padding:.5rem .6rem;margin-bottom:.8rem}
 .said{font-size:.84rem;color:var(--credit);margin-top:.6rem}
+.said.bad{color:var(--debit)}
+details{margin-top:1.1rem;border-top:1px solid var(--rule);padding-top:.9rem}
+summary{font-size:.88rem;font-weight:600;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'\203A  ';color:var(--muted)}
+details[open] summary::before{content:'\2304  '}
+details .inner{padding-top:.9rem}
 footer{font-size:.78rem;color:var(--muted);margin-top:1.6rem;padding-bottom:1rem}
 @media (prefers-reduced-motion:no-preference){button{transition:background .12s ease}}
 </style>
@@ -127,34 +136,35 @@ footer{font-size:.78rem;color:var(--muted);margin-top:1.6rem;padding-bottom:1rem
 <h1>Hours and TIL</h1>
 
 <div class="ledger">
-  <div class="lbl">Time in lieu balance</div>
+  <div class="lbl">Banked time in lieu</div>
   <div class="amt tnum" id="bal">0.0<span class="u">hrs</span></div>
-  <div class="sub" id="balsub">No entries yet</div>
+  <div class="sub" id="balsub">No completed fortnights yet</div>
 </div>
 
-<div class="month">
-  <div class="cap" id="monthname">This month</div>
-  <div class="row"><span>Days logged</span><span id="mDays">0</span></div>
-  <div class="row"><span>Hours worked</span><span id="mHours">0.0</span></div>
-  <div class="row"><span>TIL earned</span><span id="mEarned">0.0</span></div>
-  <div class="row"><span>TIL taken</span><span id="mTaken">0.0</span></div>
+<div class="period">
+  <div class="cap" id="pCap">This fortnight</div>
+  <div class="row"><span>Required</span><span id="pReq">76.0</span></div>
+  <div class="row"><span>Worked</span><span id="pWorked">0.0</span></div>
+  <div class="row" id="pLeaveRow" hidden><span>Leave</span><span id="pLeave">0.0</span></div>
+  <div class="row" id="pTilRow" hidden><span>TIL taken</span><span id="pTil">0.0</span></div>
+  <div class="row tot"><span id="pLabel">Still to work</span><span id="pPos">76.0</span></div>
+  <div class="why" id="pWhy" hidden></div>
 </div>
 
 <div class="actions">
   <button id="btnWork" class="solid">Log a day</button>
   <button id="btnTil">Take TIL</button>
+  <button id="btnLeave">Leave</button>
 </div>
 
 <form class="sheet" id="workSheet" hidden novalidate>
   <h2 id="workTitle">Log a day</h2>
-
   <div class="field">
     <label for="wDate">Date</label>
     <input type="date" id="wDate">
     <div class="err" id="wDateErr"></div>
     <div class="note" id="wPh" hidden></div>
   </div>
-
   <fieldset>
     <legend>Worked</legend>
     <div class="pair">
@@ -162,7 +172,6 @@ footer{font-size:.78rem;color:var(--muted);margin-top:1.6rem;padding-bottom:1rem
       <div class="field"><label for="e1">Finish</label><input type="time" id="e1" value="16:30"></div>
     </div>
   </fieldset>
-
   <fieldset>
     <legend>Came back to it later (leave blank if not)</legend>
     <div class="pair">
@@ -170,67 +179,112 @@ footer{font-size:.78rem;color:var(--muted);margin-top:1.6rem;padding-bottom:1rem
       <div class="field"><label for="e2">Finish</label><input type="time" id="e2"></div>
     </div>
   </fieldset>
-
   <div class="field">
     <label for="lunch">Lunch break, hours</label>
     <input type="number" id="lunch" value="0.5" min="0" max="4" step="0.25" inputmode="decimal">
   </div>
-
   <div class="field">
     <label for="wNotes">What you worked on</label>
     <input type="text" id="wNotes" autocomplete="off" placeholder="Optional">
   </div>
-
   <div class="err" id="wErr"></div>
-  <div class="live" id="wLive">Worked <strong>8.0</strong> hrs, earning <strong>0.0</strong> hrs TIL</div>
-
+  <div class="live" id="wLive"></div>
   <div class="actions">
     <button type="submit" class="solid" id="wSave">Save</button>
     <button type="button" id="wCancel">Cancel</button>
   </div>
-  <button type="button" class="quiet" id="wDelete" hidden>Delete this day</button>
+  <button type="button" class="quiet danger" id="wDelete" hidden>Delete this day</button>
 </form>
 
 <form class="sheet" id="tilSheet" hidden novalidate>
   <h2 id="tilTitle">Take TIL</h2>
-
   <div class="field">
     <label for="tDate">Date</label>
     <input type="date" id="tDate">
     <div class="err" id="tDateErr"></div>
   </div>
-
   <div class="field">
     <label for="tHours">Hours taken</label>
     <input type="number" id="tHours" value="7.6" min="0" max="24" step="0.1" inputmode="decimal">
     <div class="err" id="tHoursErr"></div>
   </div>
-
   <div class="field">
     <label for="tNotes">Note</label>
     <input type="text" id="tNotes" autocomplete="off" placeholder="Optional">
   </div>
-
+  <div class="live">Comes off your balance. If you only took part of the day, log the hours you worked separately.</div>
   <div class="actions">
     <button type="submit" class="solid" id="tSave">Save</button>
     <button type="button" id="tCancel">Cancel</button>
   </div>
-  <button type="button" class="quiet" id="tDelete" hidden>Delete this entry</button>
+  <button type="button" class="quiet danger" id="tDelete" hidden>Delete this entry</button>
 </form>
 
-<div class="entries" id="entries"></div>
+<form class="sheet" id="leaveSheet" hidden novalidate>
+  <h2 id="leaveTitle">Record leave</h2>
+  <div class="field">
+    <label for="lDate">Date</label>
+    <input type="date" id="lDate">
+    <div class="err" id="lDateErr"></div>
+  </div>
+  <div class="field">
+    <label for="lKind">Kind of leave</label>
+    <select id="lKind">
+      <option>Annual</option>
+      <option>Personal or sick</option>
+      <option>Carer’s</option>
+      <option>Long service</option>
+      <option>Other</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="lHours">Hours</label>
+    <input type="number" id="lHours" value="7.6" min="0" max="24" step="0.1" inputmode="decimal">
+    <div class="err" id="lHoursErr"></div>
+  </div>
+  <div class="field">
+    <label for="lNotes">Note</label>
+    <input type="text" id="lNotes" autocomplete="off" placeholder="Optional">
+  </div>
+  <div class="live">Counts towards the fortnight, so it never moves your TIL balance.</div>
+  <div class="actions">
+    <button type="submit" class="solid" id="lSave">Save</button>
+    <button type="button" id="lCancel">Cancel</button>
+  </div>
+  <button type="button" class="quiet danger" id="lDelete" hidden>Delete this entry</button>
+</form>
+
+<div id="entries"></div>
 
 <div class="tools">
-  <h2>Export and backup</h2>
-  <div class="stale" id="stale" hidden></div>
-  <p>Your entries live on this device only. Copy the backup text somewhere safe now and then so nothing can be lost.</p>
+  <h2>Export</h2>
+  <div class="presets">
+    <button type="button" data-preset="this">This fortnight</button>
+    <button type="button" data-preset="last">Last fortnight</button>
+    <button type="button" data-preset="q">Last 3 months</button>
+    <button type="button" data-preset="all">Everything</button>
+  </div>
+  <div class="pair">
+    <div class="field"><label for="fromDate">From</label><input type="date" id="fromDate"></div>
+    <div class="field"><label for="toDate">To</label><input type="date" id="toDate"></div>
+  </div>
   <div class="toolrow">
-    <button type="button" id="btnCsv">Export month as CSV</button>
+    <button type="button" id="btnCsv">Download CSV</button>
+    <button type="button" id="btnCopyCsv">Copy rows</button>
+  </div>
+  <div class="said" id="csvSaid"></div>
+</div>
+
+<div class="tools">
+  <h2>Backup</h2>
+  <div class="stale" id="stale" hidden></div>
+  <p>Entries live on this device only. Copy the backup text into Notes now and then so nothing can be lost.</p>
+  <div class="toolrow">
     <button type="button" id="btnBackup">Show backup text</button>
   </div>
   <div id="backupBox" hidden>
     <div class="field" style="margin-top:.9rem">
-      <label for="backup">Backup text — copy this into Notes, or paste older text here and restore</label>
+      <label for="backup">Copy this into Notes, or paste older text here and restore</label>
       <textarea id="backup" spellcheck="false" autocomplete="off"></textarea>
     </div>
     <div class="toolrow">
@@ -239,33 +293,43 @@ footer{font-size:.78rem;color:var(--muted);margin-top:1.6rem;padding-bottom:1rem
     </div>
     <div class="said" id="said"></div>
   </div>
+
+  <details>
+    <summary>Settings and older records</summary>
+    <div class="inner">
+      <div class="field">
+        <label for="anchor">First day of a fortnight period</label>
+        <input type="date" id="anchor">
+        <div class="err" id="anchorErr"></div>
+      </div>
+      <p>Every fortnight counts forward from this Monday. Change it only if your pay cycle shifts.</p>
+      <div class="toolrow">
+        <button type="button" id="btnAnchor">Save period start</button>
+      </div>
+      <p id="legacyCount" style="margin-top:1.1rem"></p>
+      <div class="toolrow">
+        <button type="button" class="danger" id="btnTrim">Delete records before the period start</button>
+      </div>
+      <div class="said" id="trimSaid"></div>
+    </div>
+  </details>
 </div>
 
-<footer>7.6 hour day. TIL accrues on hours past 7.6 in a day. Public holidays are flagged, not deducted.</footer>
+<footer>7 hours 36 minutes a day, 76 a fortnight. Weekday public holidays cut the fortnight by 7.6 each. Anything worked past the fortnight total becomes TIL.</footer>
 
 </div>
 
+<script src="engine.js"></script>
 <script>
 (function(){
 'use strict';
 
-var DAY = 7.6;
-
-var HOLIDAYS = {
-  '2025-01-01':'New Year\u2019s Day','2025-01-27':'Australia Day','2025-03-10':'Labour Day',
-  '2025-04-18':'Good Friday','2025-04-19':'Easter Saturday','2025-04-20':'Easter Sunday',
-  '2025-04-21':'Easter Monday','2025-04-25':'Anzac Day','2025-06-09':'King\u2019s Birthday',
-  '2025-09-26':'Grand Final Friday','2025-11-04':'Melbourne Cup',
-  '2025-12-25':'Christmas Day','2025-12-26':'Boxing Day',
-  '2026-01-01':'New Year\u2019s Day','2026-01-26':'Australia Day','2026-03-09':'Labour Day',
-  '2026-04-03':'Good Friday','2026-04-04':'Easter Saturday','2026-04-05':'Easter Sunday',
-  '2026-04-06':'Easter Monday','2026-04-25':'Anzac Day','2026-06-08':'King\u2019s Birthday',
-  '2026-11-03':'Melbourne Cup','2026-12-25':'Christmas Day','2026-12-28':'Boxing Day holiday'
-};
-
 var $ = function(id){ return document.getElementById(id); };
-var state = { entries: [], lastBackup: null };
+var DEFAULT_ANCHOR = '2026-12-14';
+
+var state = { entries: [], lastBackup: null, anchor: DEFAULT_ANCHOR };
 var editId = null;
+var trimArmed = false;
 
 /* ---------- storage ---------- */
 
@@ -300,181 +364,241 @@ function dbPut(key,val){
     }catch(e){ res(false); }
   });
 }
-
-function mirror(){
-  try{ localStorage.setItem('hours-til', JSON.stringify(state)); }catch(e){}
-}
-
 function save(){
-  mirror();
+  try{ localStorage.setItem('hours-til', JSON.stringify(state)); }catch(e){}
   return dbPut('state', JSON.parse(JSON.stringify(state)));
 }
-
 function load(){
-  return openDb().then(function(d){
-    db = d;
-    return dbGet('state');
-  }).then(function(v){
-    var fromLs = null;
-    try{ fromLs = JSON.parse(localStorage.getItem('hours-til') || 'null'); }catch(e){}
+  return openDb().then(function(d){ db = d; return dbGet('state'); }).then(function(v){
+    var ls = null;
+    try{ ls = JSON.parse(localStorage.getItem('hours-til') || 'null'); }catch(e){}
     var a = (v && Array.isArray(v.entries)) ? v : null;
-    var b = (fromLs && Array.isArray(fromLs.entries)) ? fromLs : null;
-    var pick = a;
-    if(!pick) pick = b;
-    else if(b && b.entries.length > a.entries.length) pick = b;
+    var b = (ls && Array.isArray(ls.entries)) ? ls : null;
+    var pick = a || b;
+    if(a && b && b.entries.length > a.entries.length) pick = b;
     if(pick){
-      state.entries = pick.entries || [];
+      state.entries = (pick.entries || []).map(upgrade);
       state.lastBackup = pick.lastBackup || null;
+      state.anchor = pick.anchor || DEFAULT_ANCHOR;
     }
     if(!a && pick) save();
   });
 }
 
-/* ---------- maths ---------- */
-
-function mins(t){
-  if(!t) return null;
-  var p = t.split(':');
-  return (+p[0]) * 60 + (+p[1]);
-}
-function span(a,b){
-  var x = mins(a), y = mins(b);
-  if(x === null || y === null) return 0;
-  var d = y - x;
-  if(d < 0) d += 1440;
-  return d / 60;
-}
-function r2(n){ return Math.round(n * 100) / 100; }
-function fmt(n){ return (Math.round(n * 10) / 10).toFixed(1); }
-
-function computeWork(f){
-  var h = span(f.s1, f.e1) + span(f.s2, f.e2) - (f.lunch || 0);
-  h = r2(h);
-  return { hours: h, til: r2(Math.max(0, h - DAY)) };
+/* Entries from the daily-TIL version carry a stored `til` figure that no
+   longer means anything. Keep the hours, drop the rest. */
+function upgrade(e){
+  if(!e || !e.type) return e;
+  if(e.type === 'work' && typeof e.hours !== 'number'){
+    e.hours = E.workedHours({s1:e.s1, e1:e.e1, s2:e.s2, e2:e.e2, lunch:e.lunch});
+  }
+  if(e.type === 'work') delete e.til;
+  return e;
 }
 
-function balance(){
-  var b = 0;
-  state.entries.forEach(function(e){
-    b += (e.type === 'work') ? e.til : -e.hours;
-  });
-  return r2(b);
-}
+/* ---------- helpers ---------- */
 
-/* ---------- formatting ---------- */
+var E = window.__engine;
 
 function todayISO(){
   var d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 }
-function longDate(iso){
-  var p = iso.split('-');
-  var d = new Date(+p[0], +p[1]-1, +p[2]);
-  return d.toLocaleDateString('en-AU',{weekday:'short', day:'numeric', month:'short'});
+function shortDate(isoStr){
+  var p = isoStr.split('-');
+  return new Date(+p[0], +p[1]-1, +p[2]).toLocaleDateString('en-AU',{weekday:'short', day:'numeric', month:'short'});
 }
-function sessions(e){
-  var s = e.s1 + '\u2013' + e.e1;
-  if(e.s2 && e.e2) s += ' \u00b7 ' + e.s2 + '\u2013' + e.e2;
-  return s;
+function weekdayName(isoStr){
+  var p = isoStr.split('-');
+  return new Date(+p[0], +p[1]-1, +p[2]).toLocaleDateString('en-AU',{weekday:'long'});
 }
-
-/* ---------- render ---------- */
-
-function render(){
-  var b = balance();
-  var amt = $('bal');
-  amt.innerHTML = fmt(b) + '<span class="u">hrs</span>';
-  amt.className = 'amt tnum' + (b < 0 ? ' neg' : '');
-
-  var w = state.entries.filter(function(e){ return e.type === 'work'; }).length;
-  var t = state.entries.filter(function(e){ return e.type === 'til'; }).length;
-  $('balsub').textContent = state.entries.length
-    ? w + (w === 1 ? ' day logged' : ' days logged') + ', ' + t + (t === 1 ? ' TIL entry' : ' TIL entries')
-    : 'No entries yet';
-
-  var now = new Date();
-  var pre = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
-  var m = state.entries.filter(function(e){ return e.date.indexOf(pre) === 0; });
-  $('monthname').textContent = now.toLocaleDateString('en-AU',{month:'long', year:'numeric'});
-  $('mDays').textContent = m.filter(function(e){ return e.type === 'work'; }).length;
-  $('mHours').textContent = fmt(m.reduce(function(a,e){ return a + (e.type === 'work' ? e.hours : 0); }, 0));
-  $('mEarned').textContent = fmt(m.reduce(function(a,e){ return a + (e.type === 'work' ? e.til : 0); }, 0));
-  $('mTaken').textContent = fmt(m.reduce(function(a,e){ return a + (e.type === 'til' ? e.hours : 0); }, 0));
-
-  var box = $('entries');
-  if(!state.entries.length){
-    box.innerHTML = '<div class="empty">Nothing logged yet. Tap \u201cLog a day\u201d after work and it takes about ten seconds.</div>';
-  } else {
-    var sorted = state.entries.slice().sort(function(a,b2){
-      return a.date === b2.date ? b2.id - a.id : (a.date < b2.date ? 1 : -1);
-    });
-    box.innerHTML = sorted.map(function(e){
-      var tag = e.ph ? '<span class="tag">' + esc(e.ph) + '</span>' : '';
-      if(e.type === 'work'){
-        return '<div class="day tap" data-id="' + e.id + '">' +
-          '<div class="body"><div class="d">' + longDate(e.date) + tag + '</div>' +
-          '<div class="t">' + sessions(e) + ' \u00b7 ' + fmt(e.hours) + ' hrs</div>' +
-          (e.notes ? '<div class="n">' + esc(e.notes) + '</div>' : '') +
-          '</div><div class="v credit">' + (e.til > 0 ? '+' + fmt(e.til) : '\u2014') + '</div></div>';
-      }
-      return '<div class="day tap" data-id="' + e.id + '">' +
-        '<div class="body"><div class="d">' + longDate(e.date) + tag + '</div>' +
-        '<div class="t">TIL taken</div>' +
-        (e.notes ? '<div class="n">' + esc(e.notes) + '</div>' : '') +
-        '</div><div class="v debit">\u2212' + fmt(e.hours) + '</div></div>';
-    }).join('');
-  }
-
-  var stale = $('stale');
-  if(state.entries.length && (!state.lastBackup || (Date.now() - state.lastBackup) > 2592000000)){
-    stale.hidden = false;
-    stale.textContent = state.lastBackup
-      ? 'Last backup was over a month ago.'
-      : 'You haven\u2019t made a backup yet.';
-  } else {
-    stale.hidden = true;
-  }
+function rangeLabel(a,b){
+  var pa = a.split('-'), pb = b.split('-');
+  var da = new Date(+pa[0], +pa[1]-1, +pa[2]), dbb = new Date(+pb[0], +pb[1]-1, +pb[2]);
+  var o = {day:'numeric', month:'short'};
+  return da.toLocaleDateString('en-AU',o) + ' – ' + dbb.toLocaleDateString('en-AU',o);
 }
-
 function esc(s){
   return String(s).replace(/[&<>"]/g, function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
   });
 }
+function signed(n){
+  if(Math.abs(n) < 0.05) return '0.0';
+  return (n > 0 ? '+' : '−') + E.fmt(Math.abs(n));
+}
+function sessions(e){
+  var s = e.s1 + '–' + e.e1;
+  if(e.s2 && e.e2) s += ' · ' + e.s2 + '–' + e.e2;
+  return s;
+}
+function isWeekendIso(isoStr){
+  var d = E.dow(E.dnum(isoStr));
+  return d === 0 || d === 6;
+}
 
-/* ---------- work sheet ---------- */
+/* ---------- render ---------- */
 
-function liveTotal(){
-  var f = {
-    s1: $('s1').value, e1: $('e1').value,
-    s2: $('s2').value, e2: $('e2').value,
-    lunch: parseFloat($('lunch').value) || 0
-  };
-  var c = computeWork(f);
-  if(!f.s1 || !f.e1 || c.hours <= 0){
-    $('wLive').innerHTML = 'Enter a start and finish to see the total';
+function render(){
+  var L = E.ledger(state.entries, state.anchor, todayISO());
+
+  var amt = $('bal');
+  amt.innerHTML = E.fmt(L.banked) + '<span class="u">hrs</span>';
+  amt.className = 'amt tnum' + (L.banked < -0.05 ? ' neg' : '');
+
+  var done = L.periods.filter(function(p){ return p.index < L.currentIndex; }).length;
+  $('balsub').textContent = done
+    ? 'After ' + done + (done === 1 ? ' completed fortnight' : ' completed fortnights')
+    : 'No completed fortnights yet';
+
+  var c = L.current;
+  $('pCap').textContent = 'Fortnight ' + rangeLabel(c.start, c.end);
+  $('pReq').textContent = E.fmt(c.required);
+  $('pWorked').textContent = E.fmt(c.worked);
+  $('pLeaveRow').hidden = c.leave < 0.05;
+  $('pLeave').textContent = E.fmt(c.leave);
+  $('pTilRow').hidden = c.tilTaken < 0.05;
+  $('pTil').textContent = E.fmt(c.tilTaken);
+
+  var short = E.r2(c.required - c.counted);
+  var pos = $('pPos');
+  if(short > 0.05){
+    $('pLabel').textContent = 'Still to work';
+    pos.textContent = E.fmt(short);
+    pos.className = '';
+  } else {
+    $('pLabel').textContent = 'Fortnight so far';
+    pos.textContent = signed(c.tilChange);
+    pos.className = c.tilChange > 0.05 ? 'up' : (c.tilChange < -0.05 ? 'down' : '');
+  }
+
+  var why = $('pWhy');
+  if(c.holidays.length){
+    why.hidden = false;
+    why.textContent = c.holidays.map(function(h){ return h.name; }).join(' and ') +
+      ' — ' + E.fmt(76 - c.required) + ' hrs off the fortnight';
+  } else why.hidden = true;
+
+  renderEntries(L);
+
+  var stale = $('stale');
+  if(state.entries.length && (!state.lastBackup || (Date.now() - state.lastBackup) > 2592000000)){
+    stale.hidden = false;
+    stale.textContent = state.lastBackup ? 'Last backup was over a month ago.' : 'You haven’t made a backup yet.';
+  } else stale.hidden = true;
+
+  var legacy = state.entries.filter(function(e){ return E.periodOf(e.date, state.anchor) < 0; });
+  $('legacyCount').textContent = legacy.length
+    ? legacy.length + (legacy.length === 1 ? ' record sits' : ' records sit') + ' before the period start. They are listed and exportable, but never counted in the balance.'
+    : 'Nothing is recorded before the period start.';
+  $('btnTrim').hidden = !legacy.length;
+}
+
+function renderEntries(L){
+  var box = $('entries');
+  if(!state.entries.length){
+    box.innerHTML = '<div class="empty">Nothing logged yet. Tap “Log a day” after work and it takes about ten seconds.</div>';
     return;
   }
-  $('wLive').innerHTML = 'Worked <strong>' + fmt(c.hours) + '</strong> hrs, earning <strong>' +
-    fmt(c.til) + '</strong> hrs TIL';
+  var groups = {};
+  state.entries.forEach(function(e){
+    var i = E.periodOf(e.date, state.anchor);
+    var key = i < 0 ? 'legacy' : i;
+    (groups[key] = groups[key] || []).push(e);
+  });
+  var idxs = Object.keys(groups).filter(function(k){ return k !== 'legacy'; })
+    .map(Number).sort(function(a,b){ return b - a; });
+
+  var html = '';
+  idxs.forEach(function(i){
+    var s = E.summarise(state.entries, i, state.anchor);
+    var left = E.r2(s.required - s.counted);
+    var cls, text;
+    if(i === L.currentIndex && left > 0.05){
+      // Mid-fortnight the shortfall is just hours not worked yet, not a loss.
+      cls = 'flat';
+      text = E.fmt(left) + ' hrs to go';
+    } else {
+      cls = s.tilChange > 0.05 ? 'up' : (s.tilChange < -0.05 ? 'down' : 'flat');
+      text = signed(s.tilChange) + ' hrs' + (i === L.currentIndex ? ' so far' : '');
+    }
+    html += '<div class="phead"><span class="pt">' + rangeLabel(s.start, s.end) + '</span>' +
+      '<span class="pv ' + cls + '">' + text + '</span></div>';
+    html += rowsFor(groups[i]);
+  });
+  if(groups.legacy){
+    html += '<div class="phead"><span class="pt">Earlier records</span>' +
+      '<span class="pv flat">not counted</span></div>';
+    html += rowsFor(groups.legacy);
+  }
+  box.innerHTML = html;
+}
+
+function rowsFor(list){
+  return list.slice().sort(function(a,b){
+    return a.date === b.date ? b.id - a.id : (a.date < b.date ? 1 : -1);
+  }).map(function(e){
+    var tag = e.ph ? '<span class="tag">' + esc(e.ph) + '</span>' : '';
+    var wk = isWeekendIso(e.date) ? ' wknd' : '';
+    var note = e.notes ? '<div class="n">' + esc(e.notes) + '</div>' : '';
+    if(e.type === 'work'){
+      return '<div class="day' + wk + '" data-id="' + e.id + '"><div class="body">' +
+        '<div class="d">' + shortDate(e.date) + tag + '</div>' +
+        '<div class="t">' + sessions(e) + '</div>' + note +
+        '</div><div class="v plain">' + E.fmt(e.hours) + '</div></div>';
+    }
+    if(e.type === 'leave'){
+      return '<div class="day' + wk + '" data-id="' + e.id + '"><div class="body">' +
+        '<div class="d">' + shortDate(e.date) + tag + '</div>' +
+        '<div class="t">' + esc(e.kind || 'Leave') + ' leave</div>' + note +
+        '</div><div class="v plain">' + E.fmt(e.hours) + '</div></div>';
+    }
+    return '<div class="day' + wk + '" data-id="' + e.id + '"><div class="body">' +
+      '<div class="d">' + shortDate(e.date) + tag + '</div>' +
+      '<div class="t">TIL taken</div>' + note +
+      '</div><div class="v debit">−' + E.fmt(e.hours) + '</div></div>';
+  }).join('');
+}
+
+/* ---------- forms ---------- */
+
+function liveTotal(){
+  var f = {s1:$('s1').value, e1:$('e1').value, s2:$('s2').value, e2:$('e2').value,
+           lunch: parseFloat($('lunch').value) || 0};
+  if(!f.s1 || !f.e1){ $('wLive').textContent = 'Enter a start and finish to see the total.'; return; }
+  var h = E.workedHours(f);
+  if(h <= 0){ $('wLive').textContent = 'That comes to nothing once lunch is taken off.'; return; }
+  var i = E.periodOf($('wDate').value || todayISO(), state.anchor);
+  if(i < 0){ $('wLive').innerHTML = '<strong>' + E.fmt(h) + '</strong> hrs — before the period start, so not counted.'; return; }
+  var others = state.entries.filter(function(e){ return e.id !== editId; });
+  var before = E.summarise(others, i, state.anchor);
+  var after = E.summarise(others.concat([{id:0, type:'work', date:$('wDate').value, hours:h}]), i, state.anchor);
+  var left = E.r2(after.required - after.counted);
+  $('wLive').innerHTML = '<strong>' + E.fmt(h) + '</strong> hrs. Fortnight ' +
+    (left > 0.05 ? 'still needs <strong>' + E.fmt(left) + '</strong> hrs'
+                 : 'stands at <strong>' + signed(after.tilChange) + '</strong> hrs TIL');
 }
 
 function checkPh(){
-  var name = HOLIDAYS[$('wDate').value];
+  var name = E.HOLIDAYS[$('wDate').value];
   var el = $('wPh');
-  if(name){ el.hidden = false; el.textContent = name + ' \u2014 public holiday'; }
+  if(name){ el.hidden = false; el.textContent = name + ' — public holiday'; }
   else el.hidden = true;
 }
 
+function hideAll(){
+  $('workSheet').hidden = true; $('tilSheet').hidden = true; $('leaveSheet').hidden = true;
+  editId = null;
+}
+
 function openWork(entry){
-  $('tilSheet').hidden = true;
+  hideAll();
   $('workSheet').hidden = false;
   editId = entry ? entry.id : null;
   $('workTitle').textContent = entry ? 'Edit day' : 'Log a day';
   $('wSave').textContent = entry ? 'Update' : 'Save';
   $('wDelete').hidden = !entry;
-  $('wDateErr').textContent = '';
-  $('wErr').textContent = '';
+  $('wDateErr').textContent = ''; $('wErr').textContent = '';
   $('wDate').value = entry ? entry.date : todayISO();
   $('s1').value = entry ? entry.s1 : '08:00';
   $('e1').value = entry ? entry.e1 : '16:30';
@@ -482,30 +606,35 @@ function openWork(entry){
   $('e2').value = entry ? (entry.e2 || '') : '';
   $('lunch').value = entry ? entry.lunch : 0.5;
   $('wNotes').value = entry ? (entry.notes || '') : '';
-  checkPh();
-  liveTotal();
+  checkPh(); liveTotal();
   $('workSheet').scrollIntoView({block:'nearest'});
 }
-
 function openTil(entry){
-  $('workSheet').hidden = true;
+  hideAll();
   $('tilSheet').hidden = false;
   editId = entry ? entry.id : null;
   $('tilTitle').textContent = entry ? 'Edit TIL taken' : 'Take TIL';
   $('tSave').textContent = entry ? 'Update' : 'Save';
   $('tDelete').hidden = !entry;
-  $('tDateErr').textContent = '';
-  $('tHoursErr').textContent = '';
+  $('tDateErr').textContent = ''; $('tHoursErr').textContent = '';
   $('tDate').value = entry ? entry.date : todayISO();
   $('tHours').value = entry ? entry.hours : 7.6;
   $('tNotes').value = entry ? (entry.notes || '') : '';
   $('tilSheet').scrollIntoView({block:'nearest'});
 }
-
-function closeSheets(){
-  $('workSheet').hidden = true;
-  $('tilSheet').hidden = true;
-  editId = null;
+function openLeave(entry){
+  hideAll();
+  $('leaveSheet').hidden = false;
+  editId = entry ? entry.id : null;
+  $('leaveTitle').textContent = entry ? 'Edit leave' : 'Record leave';
+  $('lSave').textContent = entry ? 'Update' : 'Save';
+  $('lDelete').hidden = !entry;
+  $('lDateErr').textContent = ''; $('lHoursErr').textContent = '';
+  $('lDate').value = entry ? entry.date : todayISO();
+  $('lKind').value = entry ? (entry.kind || 'Annual') : 'Annual';
+  $('lHours').value = entry ? entry.hours : 7.6;
+  $('lNotes').value = entry ? (entry.notes || '') : '';
+  $('leaveSheet').scrollIntoView({block:'nearest'});
 }
 
 function commit(entry){
@@ -513,76 +642,61 @@ function commit(entry){
     var i = state.entries.findIndex(function(e){ return e.id === editId; });
     if(i > -1){ entry.id = editId; state.entries[i] = entry; }
     else state.entries.push(entry);
-  } else {
-    state.entries.push(entry);
-  }
-  save();
-  closeSheets();
-  render();
+  } else state.entries.push(entry);
+  save(); hideAll(); render();
 }
 
 $('workSheet').addEventListener('submit', function(ev){
   ev.preventDefault();
-  $('wDateErr').textContent = '';
-  $('wErr').textContent = '';
+  $('wDateErr').textContent = ''; $('wErr').textContent = '';
   var date = $('wDate').value;
   if(!date){ $('wDateErr').textContent = 'Pick a date.'; return; }
-  var f = {
-    s1: $('s1').value, e1: $('e1').value,
-    s2: $('s2').value, e2: $('e2').value,
-    lunch: parseFloat($('lunch').value) || 0
-  };
+  var f = {s1:$('s1').value, e1:$('e1').value, s2:$('s2').value, e2:$('e2').value,
+           lunch: parseFloat($('lunch').value) || 0};
   if(!f.s1 || !f.e1){ $('wErr').textContent = 'Enter a start and finish time.'; return; }
-  if((f.s2 && !f.e2) || (!f.s2 && f.e2)){
-    $('wErr').textContent = 'The later session needs both a start and a finish.'; return;
-  }
-  var c = computeWork(f);
-  if(c.hours <= 0){ $('wErr').textContent = 'That comes to zero hours once lunch is taken off.'; return; }
-  commit({
-    id: editId || Date.now(),
-    type: 'work',
-    date: date,
-    s1: f.s1, e1: f.e1, s2: f.s2 || '', e2: f.e2 || '',
-    lunch: f.lunch,
-    hours: c.hours,
-    til: c.til,
-    notes: $('wNotes').value.trim(),
-    ph: HOLIDAYS[date] || ''
-  });
+  if((f.s2 && !f.e2) || (!f.s2 && f.e2)){ $('wErr').textContent = 'The later session needs both a start and a finish.'; return; }
+  var h = E.workedHours(f);
+  if(h <= 0){ $('wErr').textContent = 'That comes to zero hours once lunch is taken off.'; return; }
+  commit({id: editId || Date.now(), type:'work', date:date,
+    s1:f.s1, e1:f.e1, s2:f.s2 || '', e2:f.e2 || '', lunch:f.lunch, hours:h,
+    notes: $('wNotes').value.trim(), ph: E.HOLIDAYS[date] || ''});
 });
 
 $('tilSheet').addEventListener('submit', function(ev){
   ev.preventDefault();
-  $('tDateErr').textContent = '';
-  $('tHoursErr').textContent = '';
-  var date = $('tDate').value;
-  var h = parseFloat($('tHours').value);
+  $('tDateErr').textContent = ''; $('tHoursErr').textContent = '';
+  var date = $('tDate').value, h = parseFloat($('tHours').value);
   if(!date){ $('tDateErr').textContent = 'Pick a date.'; return; }
   if(!h || h <= 0){ $('tHoursErr').textContent = 'Enter how many hours you took.'; return; }
-  commit({
-    id: editId || Date.now(),
-    type: 'til',
-    date: date,
-    hours: r2(h),
-    notes: $('tNotes').value.trim(),
-    ph: HOLIDAYS[date] || ''
-  });
+  commit({id: editId || Date.now(), type:'til', date:date, hours:E.r2(h),
+    notes: $('tNotes').value.trim(), ph: E.HOLIDAYS[date] || ''});
+});
+
+$('leaveSheet').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  $('lDateErr').textContent = ''; $('lHoursErr').textContent = '';
+  var date = $('lDate').value, h = parseFloat($('lHours').value);
+  if(!date){ $('lDateErr').textContent = 'Pick a date.'; return; }
+  if(!h || h <= 0){ $('lHoursErr').textContent = 'Enter how many hours.'; return; }
+  commit({id: editId || Date.now(), type:'leave', date:date, hours:E.r2(h),
+    kind: $('lKind').value, notes: $('lNotes').value.trim(), ph: E.HOLIDAYS[date] || ''});
 });
 
 function removeCurrent(){
   state.entries = state.entries.filter(function(e){ return e.id !== editId; });
-  save();
-  closeSheets();
-  render();
+  save(); hideAll(); render();
 }
 
 $('btnWork').addEventListener('click', function(){ openWork(null); });
 $('btnTil').addEventListener('click', function(){ openTil(null); });
-$('wCancel').addEventListener('click', closeSheets);
-$('tCancel').addEventListener('click', closeSheets);
+$('btnLeave').addEventListener('click', function(){ openLeave(null); });
+$('wCancel').addEventListener('click', hideAll);
+$('tCancel').addEventListener('click', hideAll);
+$('lCancel').addEventListener('click', hideAll);
 $('wDelete').addEventListener('click', removeCurrent);
 $('tDelete').addEventListener('click', removeCurrent);
-$('wDate').addEventListener('change', checkPh);
+$('lDelete').addEventListener('click', removeCurrent);
+$('wDate').addEventListener('change', function(){ checkPh(); liveTotal(); });
 ['s1','e1','s2','e2','lunch'].forEach(function(id){
   $(id).addEventListener('input', liveTotal);
   $(id).addEventListener('change', liveTotal);
@@ -594,111 +708,205 @@ $('entries').addEventListener('click', function(ev){
   var id = +row.getAttribute('data-id');
   var e = state.entries.find(function(x){ return x.id === id; });
   if(!e) return;
-  if(e.type === 'work') openWork(e); else openTil(e);
+  if(e.type === 'work') openWork(e);
+  else if(e.type === 'leave') openLeave(e);
+  else openTil(e);
 });
 
-/* ---------- export and backup ---------- */
+/* ---------- export ---------- */
 
-function download(name, text, mime){
-  var blob = new Blob([text], {type: mime});
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement('a');
-  a.href = url; a.download = name; a.rel = 'noopener';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+function setRange(a,b){ $('fromDate').value = a; $('toDate').value = b; $('csvSaid').textContent = ''; }
+
+document.querySelectorAll('[data-preset]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var p = btn.getAttribute('data-preset');
+    var cur = E.periodOf(todayISO(), state.anchor);
+    if(p === 'this'){
+      setRange(E.iso(E.periodStart(cur, state.anchor)), E.iso(E.periodStart(cur, state.anchor) + 13));
+    } else if(p === 'last'){
+      setRange(E.iso(E.periodStart(cur-1, state.anchor)), E.iso(E.periodStart(cur-1, state.anchor) + 13));
+    } else if(p === 'q'){
+      var t = E.dnum(todayISO());
+      setRange(E.iso(t - 92), todayISO());
+    } else {
+      var ds = state.entries.map(function(e){ return e.date; }).sort();
+      setRange(ds[0] || todayISO(), ds[ds.length-1] || todayISO());
+    }
+  });
+});
+
+function buildCsv(){
+  var a = $('fromDate').value, b = $('toDate').value;
+  if(!a || !b) return {err:'Pick both a from and a to date.'};
+  if(a > b) return {err:'The from date is after the to date.'};
+  var rows = state.entries.filter(function(e){ return e.date >= a && e.date <= b; })
+    .sort(function(x,y){ return x.date === y.date ? x.id - y.id : (x.date < y.date ? -1 : 1); });
+  if(!rows.length) return {err:'No entries between those dates.'};
+
+  var out = [];
+  out.push(['Hours and TIL', rangeLabel(a,b)].map(q).join(','));
+  out.push('');
+  out.push(['Date','Day','Type','Start','Finish','Later start','Later finish','Lunch','Hours','Public holiday','Notes'].map(q).join(','));
+  rows.forEach(function(e){
+    var day = weekdayName(e.date);
+    var c;
+    if(e.type === 'work') c = [e.date, day, 'Worked', e.s1, e.e1, e.s2||'', e.e2||'', e.lunch, e.hours, e.ph||'', e.notes||''];
+    else if(e.type === 'leave') c = [e.date, day, (e.kind||'Other') + ' leave', '','','','','', e.hours, e.ph||'', e.notes||''];
+    else c = [e.date, day, 'TIL taken', '','','','','', e.hours, e.ph||'', e.notes||''];
+    out.push(c.map(q).join(','));
+  });
+
+  /* Fortnight block — the part a manager actually reads. */
+  var seen = {};
+  rows.forEach(function(e){
+    var i = E.periodOf(e.date, state.anchor);
+    if(i >= 0) seen[i] = true;
+  });
+  var idxs = Object.keys(seen).map(Number).sort(function(x,y){ return x - y; });
+  if(idxs.length){
+    var L = E.ledger(state.entries, state.anchor, todayISO());
+    out.push('');
+    out.push(['Fortnight','Public holidays','Required','Worked','Leave','TIL taken','TIL change','Status'].map(q).join(','));
+    var net = 0;
+    idxs.forEach(function(i){
+      // A fortnight still running has no final figure; say so rather than
+      // letting a mid-period shortfall read as a loss.
+      var done = i < L.currentIndex;
+      var s = E.summarise(state.entries, i, state.anchor);
+      if(done) net += s.tilChange;
+      out.push([s.start + ' to ' + s.end, s.holidays.map(function(h){ return h.name; }).join('; '),
+        s.required, s.worked, s.leave, s.tilTaken, s.tilChange,
+        done ? 'Complete' : 'In progress'].map(q).join(','));
+    });
+    out.push(['Net change over completed fortnights','','','','','', E.r2(net), ''].map(q).join(','));
+    out.push(['Banked balance at ' + todayISO(),'','','','','', L.banked, ''].map(q).join(','));
+  }
+  return {text: out.join('\r\n'), name: 'hours-' + a + '-to-' + b + '.csv'};
 }
+function q(v){ return '"' + String(v).replace(/"/g,'""') + '"'; }
 
 $('btnCsv').addEventListener('click', function(){
-  var now = new Date();
-  var pre = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
-  var rows = state.entries.filter(function(e){ return e.date.indexOf(pre) === 0; })
-    .sort(function(a,b){ return a.date < b.date ? -1 : 1; });
-  var head = ['Date','Day','Type','Start','Finish','Later start','Later finish','Lunch','Hours','TIL earned','TIL taken','Public holiday','Notes'];
-  var lines = [head.join(',')];
-  rows.forEach(function(e){
-    var day = longDate(e.date).split(' ')[0];
-    var c = (e.type === 'work')
-      ? [e.date, day, 'Work', e.s1, e.e1, e.s2 || '', e.e2 || '', e.lunch, e.hours, e.til, '', e.ph || '', e.notes || '']
-      : [e.date, day, 'TIL taken', '', '', '', '', '', '', '', e.hours, e.ph || '', e.notes || ''];
-    lines.push(c.map(function(v){ return '"' + String(v).replace(/"/g,'""') + '"'; }).join(','));
-  });
-  lines.push('');
-  lines.push('"Balance carried forward","' + fmt(balance()) + '"');
-  download('hours-' + pre + '.csv', lines.join('\r\n'), 'text/csv');
+  var r = buildCsv();
+  if(r.err){ $('csvSaid').textContent = r.err; $('csvSaid').className = 'said bad'; return; }
+  var blob = new Blob([r.text], {type:'text/csv'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = r.name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  $('csvSaid').textContent = 'Downloaded ' + r.name;
+  $('csvSaid').className = 'said';
 });
+
+$('btnCopyCsv').addEventListener('click', function(){
+  var r = buildCsv();
+  if(r.err){ $('csvSaid').textContent = r.err; $('csvSaid').className = 'said bad'; return; }
+  copyText(r.text, function(ok){
+    $('csvSaid').textContent = ok ? 'Copied. Paste into an email or spreadsheet.' : 'Couldn’t copy — use Download instead.';
+    $('csvSaid').className = ok ? 'said' : 'said bad';
+  });
+});
+
+function copyText(text, done){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ done(true); }).catch(function(){ done(false); });
+    return;
+  }
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select(); ta.setSelectionRange(0, 999999);
+  var ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){}
+  ta.remove();
+  done(ok);
+}
+
+/* ---------- backup ---------- */
 
 $('btnBackup').addEventListener('click', function(){
   var box = $('backupBox');
   box.hidden = !box.hidden;
   if(!box.hidden){
-    $('backup').value = JSON.stringify({v:1, entries: state.entries});
+    $('backup').value = JSON.stringify({v:2, anchor: state.anchor, entries: state.entries});
     $('said').textContent = '';
   }
 });
 
 $('btnCopy').addEventListener('click', function(){
-  var ta = $('backup');
-  ta.select();
-  ta.setSelectionRange(0, 999999);
-  var ok = false;
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(ta.value).then(function(){
-      state.lastBackup = Date.now(); save(); render();
-      $('said').textContent = 'Copied. Paste it into Notes.';
-    }).catch(function(){
-      $('said').textContent = 'Select the text and copy it by hand.';
-    });
-    return;
-  }
-  try{ ok = document.execCommand('copy'); }catch(e){}
-  if(ok){
-    state.lastBackup = Date.now(); save(); render();
-    $('said').textContent = 'Copied. Paste it into Notes.';
-  } else {
-    $('said').textContent = 'Select the text and copy it by hand.';
-  }
+  copyText($('backup').value, function(ok){
+    if(ok){ state.lastBackup = Date.now(); save(); render(); }
+    $('said').textContent = ok ? 'Copied. Paste it into Notes.' : 'Select the text and copy it by hand.';
+    $('said').className = ok ? 'said' : 'said bad';
+  });
 });
 
 $('btnRestore').addEventListener('click', function(){
-  var raw = $('backup').value.trim();
   var parsed;
-  try{ parsed = JSON.parse(raw); }catch(e){
-    $('said').textContent = 'That text isn\u2019t a backup this app can read.'; return;
-  }
+  try{ parsed = JSON.parse($('backup').value.trim()); }
+  catch(e){ $('said').textContent = 'That text isn’t a backup this app can read.'; $('said').className = 'said bad'; return; }
   var list = Array.isArray(parsed) ? parsed : parsed.entries;
-  if(!Array.isArray(list)){
-    $('said').textContent = 'That text isn\u2019t a backup this app can read.'; return;
-  }
+  if(!Array.isArray(list)){ $('said').textContent = 'That text isn’t a backup this app can read.'; $('said').className = 'said bad'; return; }
   var have = {};
   state.entries.forEach(function(e){ have[e.id] = true; });
   var added = 0;
   list.forEach(function(e){
     if(!e || !e.date || have[e.id]) return;
-    state.entries.push(e);
-    have[e.id] = true;
-    added++;
+    state.entries.push(upgrade(e)); have[e.id] = true; added++;
   });
-  save();
-  render();
-  $('said').textContent = added
-    ? 'Added ' + added + (added === 1 ? ' entry.' : ' entries.')
-    : 'Nothing new in that text \u2014 everything was already here.';
+  save(); render();
+  $('said').className = 'said';
+  $('said').textContent = added ? 'Added ' + added + (added === 1 ? ' entry.' : ' entries.')
+    : 'Nothing new in that text — everything was already here.';
+});
+
+/* ---------- settings ---------- */
+
+$('btnAnchor').addEventListener('click', function(){
+  var v = $('anchor').value;
+  if(!v){ $('anchorErr').textContent = 'Pick a date.'; return; }
+  if(E.dow(E.dnum(v)) !== 1){ $('anchorErr').textContent = 'That isn’t a Monday.'; return; }
+  $('anchorErr').textContent = '';
+  state.anchor = v; save(); render();
+});
+
+$('btnTrim').addEventListener('click', function(){
+  var legacy = state.entries.filter(function(e){ return E.periodOf(e.date, state.anchor) < 0; });
+  if(!trimArmed){
+    trimArmed = true;
+    $('btnTrim').textContent = 'Tap again to delete ' + legacy.length;
+    $('trimSaid').className = 'said bad';
+    $('trimSaid').textContent = 'This cannot be undone. Export or back up first.';
+    setTimeout(function(){
+      trimArmed = false;
+      $('btnTrim').textContent = 'Delete records before the period start';
+      $('trimSaid').textContent = '';
+    }, 8000);
+    return;
+  }
+  trimArmed = false;
+  state.entries = state.entries.filter(function(e){ return E.periodOf(e.date, state.anchor) >= 0; });
+  $('btnTrim').textContent = 'Delete records before the period start';
+  save(); render();
+  $('trimSaid').className = 'said';
+  $('trimSaid').textContent = 'Deleted ' + legacy.length + '.';
 });
 
 /* ---------- boot ---------- */
 
-$('wDate').value = todayISO();
-$('tDate').value = todayISO();
+['wDate','tDate','lDate'].forEach(function(id){ $(id).value = todayISO(); });
 
 load().then(function(){
+  $('anchor').value = state.anchor;
+  var cur = E.periodOf(todayISO(), state.anchor);
+  setRange(E.iso(E.periodStart(cur, state.anchor)), E.iso(E.periodStart(cur, state.anchor) + 13));
   render();
   liveTotal();
 });
 
 if('serviceWorker' in navigator){
-  window.addEventListener('load', function(){
-    navigator.serviceWorker.register('sw.js').catch(function(){});
-  });
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
 }
 
 })();
