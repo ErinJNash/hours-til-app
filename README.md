@@ -18,6 +18,14 @@ reliably than a browser tab does.
 install web apps on iOS. Tap the Share button, scroll down the list, and
 choose **Add to Home Screen**. Open it from that icon from then on.
 
+**Add it once, and only once.** Every time you run Add to Home Screen you get
+a *separate* installed app with its own storage, even though both icons point
+at the same address. Two icons means two independent sets of entries that
+cannot see each other, and relaunching the wrong one looks exactly like your
+data has vanished. If you already have two, open both, find the one holding
+your entries, back it up, and ignore or remove the other — removing an icon
+destroys that copy's data, so back up first.
+
 **Android.** Open the link in Chrome, then the ⋮ menu. Depending on the
 version it offers **Install app** or **Add to home screen**.
 
