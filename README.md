@@ -114,6 +114,19 @@ the period as though you had worked it, so it has no effect on your TIL
 balance. That is deliberate: if leave simply did not count, a period
 containing a leave day would show a shortfall and quietly eat your TIL.
 
+### Reading the period panel
+
+**Required** is what the whole period asks for. **Worked** is what you have
+logged in it. **Left to work** is the hours still rostered ahead of you — days
+in the period that have not happened yet. The bold line is what the period has
+banked so far, and it always matches the balance at the top of the screen
+(once more than one period exists, the top line is the running total across
+all of them).
+
+**Left to work** is deliberately not Required minus Worked. If you are ahead on
+hours but still have a rostered day left, you have both banked time and a day
+to work, and those are different facts.
+
 ### Days you have not logged
 
 A working day with no entry counts as a shortfall once it is past, and the app
@@ -136,6 +149,12 @@ The file contains your daily rows, then a period-by-period summary showing
 required, worked, leave, TIL taken and the net change — each marked
 **Complete** or **In progress**, so a half-finished period is not read as a
 deficit.
+
+There are two requirement columns. **Required** is what the whole period asks
+for; **Required to date** is what the days that have settled asked for. The
+TIL change is worked, leave and TIL taken against the second one, so the
+arithmetic checks out even on a period that is still running. On a finished
+period the two are the same number.
 
 **Copy rows** is usually more reliable than **Download CSV** on an installed
 iOS app, where downloads can vanish or open as a preview instead of saving.

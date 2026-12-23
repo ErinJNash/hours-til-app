@@ -57,6 +57,7 @@ h3{font-size:.86rem;font-weight:600;margin:1.2rem 0 .5rem}
 .period .row span:last-child{font-variant-numeric:tabular-nums}
 .period .row.tot{border-top:1px solid var(--rule-soft);margin-top:.4rem;padding-top:.45rem;font-weight:600}
 .period .row.tot .up{color:var(--credit)}
+.period .row.tot .down{color:var(--debit)}
 .period .why{font-size:.78rem;color:var(--flag);background:var(--flag-bg);border-radius:6px;padding:.35rem .5rem;margin-top:.55rem}
 
 .actions{display:flex;gap:.5rem;margin:1.1rem 0}
@@ -174,7 +175,8 @@ footer .fits{border-left:2px solid var(--rule);border-radius:0;padding-left:.7re
   <div class="row"><span>Worked</span><span id="pWorked">0.0</span></div>
   <div class="row" id="pLeaveRow" hidden><span>Leave</span><span id="pLeave">0.0</span></div>
   <div class="row" id="pTilRow" hidden><span>TIL taken</span><span id="pTil">0.0</span></div>
-  <div class="row tot"><span id="pLabel">Still to work</span><span id="pPos">76.0</span></div>
+  <div class="row"><span>Left to work</span><span id="pLeft">76.0</span></div>
+  <div class="row tot"><span id="pLabel">This fortnight</span><span id="pPos">0.0</span></div>
   <div class="why" id="pWhy" hidden></div>
 </div>
 
@@ -557,16 +559,14 @@ function render(){
   $('pTilRow').hidden = p.tilTaken < 0.05;
   $('pTil').textContent = E.fmt(p.tilTaken);
 
+  // Hours still rostered ahead of you, which is a different question from
+  // what you have banked. Showing a surplus against the whole period here
+  // contradicted the balance above whenever a period was still running.
+  $('pLeft').textContent = E.fmt(p.remaining);
+  $('pLabel').textContent = 'This ' + periodWord();
   var pos = $('pPos');
-  if(p.stillToWork > 0.05){
-    $('pLabel').textContent = 'Still to work';
-    pos.textContent = E.fmt(p.stillToWork);
-    pos.className = '';
-  } else {
-    $('pLabel').textContent = 'Over the ' + periodWord();
-    pos.textContent = signed(E.r2(p.counted - p.required));
-    pos.className = 'up';
-  }
+  pos.textContent = signed(p.tilChange);
+  pos.className = p.tilChange > 0.05 ? 'up' : (p.tilChange < -0.05 ? 'down' : '');
 
   var why = $('pWhy');
   if(p.holidays.length){
@@ -643,10 +643,12 @@ function renderEntries(L){
 }
 
 function periodBlock(s, list, isCurrent){
+  // The current period already has the panel above it as its heading, so a
+  // second header here would print the same figure twice on one screen.
+  if(isCurrent) return rowsFor(list, cfg());
   var cls = s.tilChange > 0.05 ? 'up' : (s.tilChange < -0.05 ? 'down' : 'flat');
-  var text = signed(s.tilChange) + ' hrs' + (isCurrent ? ' so far' : '');
   return '<div class="phead"><span class="pt">' + rangeLabel(s.start, s.end) + '</span>' +
-    '<span class="pv ' + cls + '">' + text + '</span></div>' + rowsFor(list, cfg());
+    '<span class="pv ' + cls + '">' + signed(s.tilChange) + ' hrs</span></div>' + rowsFor(list, cfg());
 }
 
 function rowsFor(list, c){
@@ -1028,18 +1030,20 @@ function buildCsv(){
   if(idxs.length){
     out.push('');
     out.push([ periodWord() === 'week' ? 'Week' : 'Fortnight',
-      'Public holidays','Required','Worked','Leave','TIL taken','TIL change','Status'].map(q).join(','));
+      'Public holidays','Required','Required to date','Worked','Leave','TIL taken','TIL change','Status'].map(q).join(','));
     var net = 0;
     idxs.forEach(function(i){
       var s = E.summarisePeriod(state.entries, i, c, hol, today);
       if(s.complete) net += s.tilChange;
+      // "Required to date" is what the settled days asked for, so the TIL
+      // change reconciles even while a period is still running.
       out.push([s.start + ' to ' + s.end, s.holidays.map(function(h){ return h.name; }).join('; '),
-        s.required, s.worked, s.leave, s.tilTaken, s.tilChange,
+        s.required, s.requiredToDate, s.worked, s.leave, s.tilTaken, s.tilChange,
         s.complete ? 'Complete' : 'In progress'].map(q).join(','));
     });
     var L = E.ledger(state.entries, c, state.holidays, today);
-    out.push(['Net change over completed ' + periodWord() + 's','','','','','', E.r2(net), ''].map(q).join(','));
-    out.push(['Balance at ' + today,'','','','','', L.balance, ''].map(q).join(','));
+    out.push(['Net change over completed ' + periodWord() + 's','','','','','','', E.r2(net), ''].map(q).join(','));
+    out.push(['Balance at ' + today,'','','','','','', L.balance, ''].map(q).join(','));
   }
   return {text: out.join('\r\n'), name: 'hours-' + a + '-to-' + b + '.csv'};
 }

@@ -181,13 +181,23 @@ function summarisePeriod(entries, i, cfg, hol, todayIso){
   var w = windowOf(entries, cfg, todayIso);
   var s = periodStart(i, cfg), e = periodEnd(i, cfg);
 
+  // Where the settled window stops. With nothing logged at all, treat
+  // everything from today onwards as still ahead of you.
+  var settleEnd = w ? w.end : dnum(todayIso) - 1;
+
   var worked = 0, leave = 0, til = 0, tilChange = 0, settledDays = 0, unlogged = [];
+  var requiredToDate = 0, remaining = 0;
   for(var d = s; d <= e; d++){
     var day = daySummary(map, d, cfg, hol);
     // Totals cover everything recorded in the period, settled or not.
     worked += day.worked; leave += day.leave; til += day.til;
+    if(d > settleEnd){
+      // Rostered hours still ahead of you in this period.
+      remaining += day.target;
+    }
     if(w && d >= w.start && d <= w.end){
       tilChange += day.tilChange;
+      requiredToDate += day.target;
       settledDays++;
       if(!day.logged && day.target > 0) unlogged.push(day.date);
     }
@@ -196,10 +206,14 @@ function summarisePeriod(entries, i, cfg, hol, todayIso){
   return {
     index: i, start: iso(s), end: iso(e),
     required: required,
+    // What the days that have settled actually asked for. The balance is
+    // worked-plus-leave-plus-TIL against THIS, not against the whole period,
+    // so an unfinished period never reports a figure it cannot back up.
+    requiredToDate: r2(requiredToDate),
+    remaining: r2(remaining),
     holidays: periodHolidays(i, cfg, hol),
     worked: r2(worked), leave: r2(leave), tilTaken: r2(til),
     counted: r2(worked + leave + til),
-    stillToWork: r2(Math.max(0, required - (worked + leave + til))),
     tilChange: r2(tilChange),
     settledDays: settledDays,
     unlogged: unlogged,
