@@ -46,6 +46,14 @@ h3{font-size:.86rem;font-weight:600;margin:1.2rem 0 .5rem}
 .ledger .amt.neg{color:var(--debit)}
 .ledger .sub{font-size:.82rem;color:var(--muted);margin-top:.5rem}
 
+.alarm{font-size:.84rem;color:var(--debit);background:#FBEDE8;border:1px solid #E8C4B6;border-radius:8px;padding:.75rem .8rem;margin:1rem 0}
+.alarm .ttl{font-weight:600;margin-bottom:.3rem}
+.alarm p{margin:.4rem 0 0}
+.alarm button{border-color:#E0B8A8;background:#FDF4F0;color:var(--debit);font-size:.82rem;padding:.4rem .6rem;min-height:0;margin-top:.6rem}
+.diag{font-size:.82rem;color:var(--muted);margin-top:.8rem;line-height:1.6}
+.diag .k{color:var(--ink);font-weight:600}
+.diag .ok{color:var(--credit)}
+.diag .no{color:var(--debit)}
 .gap{font-size:.82rem;color:var(--flag);background:var(--flag-bg);border-radius:var(--radius,8px);padding:.6rem .7rem;margin-bottom:1rem}
 .gap .ttl{font-weight:600;margin-bottom:.2rem}
 .gap button{font-size:.8rem;padding:.25rem .5rem;min-height:0;margin:.3rem .3rem 0 0;border-color:#E0D3A8;background:#FDF8EA;color:var(--flag)}
@@ -157,6 +165,14 @@ footer .fits{border-left:2px solid var(--rule);border-radius:0;padding-left:.7re
 <div class="wrap">
 
 <h1>Hours and TIL</h1>
+
+<div class="alarm" id="alarm" hidden>
+  <div class="ttl">Saved data could not be read</div>
+  <div id="alarmWhy"></div>
+  <p>Nothing will be saved while this is showing, so your entries cannot be written over. Close the app fully from the app switcher and open it again — this usually clears on the next launch.</p>
+  <p>If this phone has genuinely never had any entries on it, start fresh.</p>
+  <button type="button" id="btnFresh">Start fresh on this phone</button>
+</div>
 
 <div class="ledger">
   <div class="lbl">Time in lieu</div>
@@ -315,7 +331,9 @@ footer .fits{border-left:2px solid var(--rule);border-radius:0;padding-left:.7re
   <p>Entries live on this device only. Copy the backup text into Notes now and then so nothing can be lost.</p>
   <div class="toolrow">
     <button type="button" id="btnBackup">Show backup text</button>
+    <button type="button" id="btnDiag">Check storage</button>
   </div>
+  <div class="diag" id="diagOut" hidden></div>
   <div id="backupBox" hidden>
     <div class="field" style="margin-top:.9rem">
       <label for="backup">Copy this into Notes, or paste older text here and restore</label>
@@ -404,6 +422,7 @@ footer .fits{border-left:2px solid var(--rule);border-radius:0;padding-left:.7re
 <footer>
   <p id="footRule"></p>
   <p class="fits" id="footFits"></p>
+  <p id="footVer" style="margin-top:.7rem"></p>
 </footer>
 
 </div>
@@ -415,6 +434,7 @@ footer .fits{border-left:2px solid var(--rule);border-radius:0;padding-left:.7re
 
 var E = window.__engine;
 var $ = function(id){ return document.getElementById(id); };
+var APP_VERSION = '2026-12-24';
 
 var state = {
   entries: [],
@@ -429,23 +449,56 @@ var draftDays = null;
 /* ---------- storage ---------- */
 
 var db = null;
+
+/*
+  Storage has three outcomes, not two: it holds something, it is genuinely
+  empty, or it could not be read. Treating the third as the second is what
+  turns a bad launch into permanent data loss, because the next save writes
+  an empty state over real entries. Everything below exists to keep them
+  apart.
+*/
+var diag = {
+  idb: 'pending', idbEntries: null, idbRaw: null,
+  ls: 'pending', lsEntries: null, lsRaw: null,
+  source: 'none', safe: true
+};
+
 function openDb(){
   return new Promise(function(res){
+    var done = false;
+    function finish(v, how){
+      if(done) return;
+      done = true; diag.idb = how; res(v);
+    }
     var r;
-    try { r = indexedDB.open('hours-til', 1); } catch(e){ return res(null); }
-    r.onupgradeneeded = function(){ r.result.createObjectStore('kv'); };
-    r.onsuccess = function(){ res(r.result); };
-    r.onerror = function(){ res(null); };
+    try { r = indexedDB.open('hours-til', 1); }
+    catch(e){ return finish(null, 'unavailable'); }
+    // WebKit occasionally never fires either callback on a cold launch of an
+    // installed web app. Without this the promise hangs and nothing renders.
+    setTimeout(function(){ finish(null, 'timeout'); }, 4000);
+    r.onupgradeneeded = function(){ try{ r.result.createObjectStore('kv'); }catch(e){} };
+    r.onsuccess = function(){ finish(r.result, 'ok'); };
+    r.onerror = function(){ finish(null, 'error'); };
+    r.onblocked = function(){ finish(null, 'blocked'); };
   });
 }
+
 function dbGet(key){
   return new Promise(function(res){
     if(!db) return res(null);
+    var done = false;
+    function finish(v, how){
+      if(done) return;
+      done = true;
+      if(how) diag.idb = how;
+      res(v);
+    }
     try{
       var t = db.transaction('kv','readonly').objectStore('kv').get(key);
-      t.onsuccess = function(){ res(t.result === undefined ? null : t.result); };
-      t.onerror = function(){ res(null); };
-    }catch(e){ res(null); }
+      setTimeout(function(){ finish(null, 'timeout'); }, 4000);
+      t.onsuccess = function(){ finish(t.result === undefined ? null : t.result, null); };
+      t.onerror = function(){ finish(null, 'error'); };
+    }catch(e){ finish(null, 'error'); }
   });
 }
 function dbPut(key,val){
@@ -460,6 +513,9 @@ function dbPut(key,val){
   });
 }
 function save(){
+  // Refuse every write while a store we could not read might be holding
+  // entries. One save in that state is unrecoverable.
+  if(!diag.safe) return Promise.resolve(false);
   try{ localStorage.setItem('hours-til', JSON.stringify(state)); }catch(e){}
   return dbPut('state', JSON.parse(JSON.stringify(state)));
 }
@@ -488,16 +544,58 @@ function adopt(src){
 function hid(){ return 'h' + Math.random().toString(36).slice(2, 9); }
 
 function load(){
-  return openDb().then(function(d){ db = d; return dbGet('state'); }).then(function(v){
-    var ls = null;
-    try{ ls = JSON.parse(localStorage.getItem('hours-til') || 'null'); }catch(e){}
+  return openDb().then(function(d){ db = d; return d ? dbGet('state') : null; }).then(function(v){
+    var ls = null, lsOk = true;
+    try{
+      var raw = localStorage.getItem('hours-til');
+      diag.lsRaw = raw;
+      ls = JSON.parse(raw || 'null');
+    }catch(e){ lsOk = false; }
+    diag.ls = lsOk ? 'ok' : 'error';
+
     var a = (v && Array.isArray(v.entries)) ? v : null;
     var b = (ls && Array.isArray(ls.entries)) ? ls : null;
+    diag.idbRaw = v ? JSON.stringify(v) : null;
+    diag.idbEntries = a ? a.entries.length : (diag.idb === 'ok' ? 0 : null);
+    diag.lsEntries = b ? b.entries.length : (lsOk ? 0 : null);
+
     var pick = a || b;
     if(a && b && b.entries.length > a.entries.length) pick = b;
+    // pick === a is true when both are null, so check for nothing first.
+    diag.source = !pick ? 'none' : (pick === a ? 'indexeddb' : 'localstorage');
+
+    // Only alarming when we have nothing AND a store refused to answer.
+    // Nothing plus two clean empty reads is just a new phone.
+    var got = pick ? pick.entries.length : 0;
+    var failed = (diag.idb !== 'ok') || !lsOk;
+    diag.safe = !(got === 0 && failed);
+
     if(!adopt(pick)) adopt({entries: []});
-    if(!a && pick) save();
+    if(diag.safe && !a && pick) save();
   });
+}
+
+function renderAlarm(){
+  var box = $('alarm');
+  // Logging is blocked rather than silently discarded: an entry that appears
+  // and then vanishes on the next launch is worse than one you cannot make.
+  ['btnWork','btnTil','btnLeave'].forEach(function(id){ $(id).disabled = !diag.safe; });
+  if(diag.safe){ box.hidden = true; return; }
+  box.hidden = false;
+  var why = [];
+  if(diag.idb === 'timeout') why.push('the main store did not respond');
+  else if(diag.idb === 'blocked') why.push('the main store is locked by another open copy of this app');
+  else if(diag.idb !== 'ok') why.push('the main store could not be opened');
+  if(diag.ls !== 'ok') why.push('the backup store could not be read');
+  $('alarmWhy').textContent = 'This phone reports no entries, but ' + why.join(', and ') +
+    ' \u2014 so there may be entries here that are simply not visible.';
+}
+
+function startFresh(){
+  diag.safe = true;
+  renderAlarm();
+  save();
+  render();
 }
 
 /* ---------- helpers ---------- */
@@ -688,6 +786,7 @@ function renderFooter(c){
   $('footFits').textContent = 'Set your own hours, working days and public holidays under ' +
     'Your working pattern. Rotating days off and irregular rosters are not supported — ' +
     'the same days are assumed every period.';
+  $('footVer').textContent = 'Version ' + APP_VERSION;
 }
 
 /* ---------- forms ---------- */
@@ -1099,6 +1198,56 @@ $('btnBackup').addEventListener('click', function(){
   }
 });
 
+function storeLine(label, status, count){
+  var cls, text;
+  if(status === 'ok'){
+    cls = count ? 'ok' : '';
+    text = count === null ? 'read, contents unclear'
+         : (count ? count + (count === 1 ? ' entry' : ' entries') : 'empty');
+  } else {
+    cls = 'no';
+    text = ({timeout:'did not respond', blocked:'locked by another copy of the app',
+             unavailable:'not available on this device', error:'could not be read'})[status]
+           || 'could not be read';
+  }
+  return '<span class="k">' + label + ':</span> <span class="' + cls + '">' + text + '</span>';
+}
+
+$('btnDiag').addEventListener('click', function(){
+  var out = $('diagOut');
+  out.hidden = false;
+  var lines = [
+    storeLine('Main store', diag.idb, diag.idbEntries),
+    storeLine('Backup store', diag.ls, diag.lsEntries),
+    '<span class="k">Showing:</span> ' + (diag.source === 'none' ? 'nothing loaded' :
+      (diag.source === 'indexeddb' ? 'the main store' : 'the backup store') +
+      ', ' + state.entries.length + (state.entries.length === 1 ? ' entry' : ' entries')),
+    '<span class="k">Version:</span> ' + APP_VERSION
+  ];
+  // If a store we did not load is holding more than what is on screen, that
+  // data is still here and can be pulled across.
+  var rescue = null;
+  if(diag.idbEntries !== null && diag.idbEntries > state.entries.length) rescue = 'indexeddb';
+  else if(diag.lsEntries !== null && diag.lsEntries > state.entries.length) rescue = 'localstorage';
+  if(rescue){
+    lines.push('<button type="button" class="sm" id="btnRescue" data-from="' + rescue +
+      '" style="margin-top:.5rem">Recover the entries from the ' +
+      (rescue === 'indexeddb' ? 'main' : 'backup') + ' store</button>');
+  } else if(!state.entries.length){
+    lines.push('Neither store is holding entries this app can read.');
+  }
+  out.innerHTML = lines.join('<br>');
+  var btn = $('btnRescue');
+  if(btn) btn.addEventListener('click', function(){
+    var raw = btn.getAttribute('data-from') === 'indexeddb' ? diag.idbRaw : diag.lsRaw;
+    $('backup').value = raw || '';
+    $('backupBox').hidden = false;
+    diag.safe = true;
+    renderAlarm();
+    $('btnRestore').click();
+  });
+});
+
 $('btnCopy').addEventListener('click', function(){
   copyText($('backup').value, function(ok){
     if(ok){ state.lastBackup = Date.now(); save(); render(); }
@@ -1167,12 +1316,20 @@ $('btnTrim').addEventListener('click', function(){
 
 ['wDate','tDate','lDate'].forEach(function(id){ $(id).value = todayISO(); });
 
+$('btnFresh').addEventListener('click', startFresh);
+
 load().then(function(){
+  renderAlarm();
   fillSettings();
   renderHolidays();
   setExportPreset('this');
   render();
   liveTotal();
+}).catch(function(){
+  // Even a hard failure must not land on a silently empty, writable app.
+  diag.safe = false;
+  diag.idb = diag.idb === 'pending' ? 'error' : diag.idb;
+  renderAlarm();
 });
 
 if('serviceWorker' in navigator){

@@ -81,6 +81,28 @@ So: open **Backup**, tap **Copy**, and paste the text into Notes. Do it after
 your first few entries and every few weeks after that. The app shows a yellow
 line once a month has passed without one.
 
+### If the app opens empty
+
+Storage can fail in three ways, not two: it holds something, it is genuinely
+empty, or it cannot be read. The third looks exactly like the second.
+
+If the app cannot read its storage on startup it shows a red banner, **blocks
+logging**, and saves nothing — so an entry can never be written over data that
+is merely invisible. Close the app fully from the app switcher and open it
+again; this usually clears on the next launch. If the phone has genuinely
+never held any entries, **Start fresh on this phone** dismisses it.
+
+**Check storage** in the Backup panel reports what each store actually holds,
+and which one is on screen. If one of them is holding entries that are not
+showing, it offers to pull them across.
+
+Two separate containers are worth knowing about: on iOS, the installed
+home-screen app and the same page open in Safari **do not share storage**.
+Entries made in a Safari tab will not appear in the installed app, and the
+other way round. Pick one and stay with it. If entries seem to have vanished
+from the installed app, open the address in Safari before concluding anything
+— they may be sitting there.
+
 Restoring is the same panel in reverse — paste the text back in and tap
 **Restore from text**. It adds anything missing, leaves existing entries alone,
 and brings back your working pattern and holiday list too. Restoring twice does
